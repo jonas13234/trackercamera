@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body &amp; Hand Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060d0a;--bg2:#0a1711;--panel:#0c1b14;--panel2:#13281e;--line:#1b3327;--line2:#2b4c3b;--ink:#eafaf2;--dim:#8db3a0;--acc:#00e08a;--red:#ff4d5e;--r:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 560px at 15% -12%,#103322 0%,transparent 62%),var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;padding:10px 18px;background:rgba(6,13,10,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--acc),#36c6ff);display:grid;place-items:center;box-shadow:0 0 22px rgba(0,224,138,.35)}
+.logo svg{width:20px;height:20px}
+h1{font:700 19px/1 "Space Grotesk",sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--acc)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sep{width:1px;height:26px;background:var(--line)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:16px 18px;max-width:1640px;margin:auto;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}aside{position:static!important;max-height:none!important}}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+#overlay{pointer-events:none}
+.msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;color:var(--dim);font-size:16px;background:radial-gradient(500px 300px at 50% 50%,rgba(0,224,138,.08),transparent)}
+.msg .bigstart{font-size:18px;padding:14px 30px;min-height:54px;border-radius:12px;box-shadow:0 10px 40px rgba(0,224,138,.3)}
+.msg small{font-size:13px}
+.hud{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:2;pointer-events:none}
+.hud span{background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;font:600 12px Inter,sans-serif;padding:4px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.hud span:empty{display:none}
+.hud .good{color:#7dffc4}.hud .mid{color:#ffd84d}.hud .bad{color:#ff8a8a}
+aside{position:sticky;top:68px;max-height:calc(100vh - 84px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.tabs button{flex:1;min-height:36px;padding:6px 4px;background:transparent;color:var(--dim);border:0;border-radius:9px;font-size:13px}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.panes{overflow-y:auto;padding:12px;flex:1;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.pane{display:none;flex-direction:column;gap:10px}
+.pane.on{display:flex}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h2,.card h3{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;color:var(--dim)}
+details.card>summary{cursor:pointer;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);list-style:none;display:flex;justify-content:space-between}
+details.card>summary::after{content:"+";font-size:16px;line-height:1}
+details.card[open]>summary{margin-bottom:8px}
+details.card[open]>summary::after{content:"–"}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tile small{display:block;color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em}
+.big{font:700 30px/1.05 "Space Grotesk",sans-serif;color:var(--acc)}
+.tile .big{font-size:26px}
+.big.sm{font-size:22px;margin-bottom:4px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row span{color:var(--dim)}
+.row b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.fingers{display:flex;gap:6px;margin:2px 0 8px}
+.fingers i{flex:1;height:32px;border-radius:8px;background:var(--line);font-style:normal;font-size:11px;display:grid;place-items:center;color:var(--dim);transition:background .1s}
+.fingers i.on{color:#000;font-weight:600}
+label{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}
+.sw{justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border-bottom:0}
+.sw kbd{margin-left:auto}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:11px;background:var(--line2);position:relative;flex:none;transition:background .15s;cursor:pointer;margin:0}
+input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#bcd6c9;transition:transform .15s,background .15s}
+input[type=checkbox]:checked{background:var(--acc)}
+input[type=checkbox]:checked::after{transform:translateX(16px);background:#fff}
+kbd{font:600 11px Inter,sans-serif;color:var(--dim);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+button{font:600 14px Inter,sans-serif;background:var(--acc);color:#002414;border:0;border-radius:10px;padding:8px 16px;min-height:40px;cursor:pointer;transition:filter .12s,background .12s}
+button:hover:not(:disabled){filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+button.ghost:hover:not(:disabled){background:var(--panel2)}
+button.rec{background:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.wide{width:100%}
+.pill{font:600 12px Inter,sans-serif;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
+.pill.on{border-color:var(--acc);color:var(--acc);background:rgba(0,224,138,.08)}
+.pill.err{border-color:#ff6b6b;color:#ff8a8a}
+body.cam{background:#000;overflow:hidden}
+body.cam header,body.cam aside,body.cam .recdot,body.cam .hud{display:none!important}
+body.cam main{display:block;padding:0;max-width:none}
+body.cam .stage{width:100vw;height:100vh;aspect-ratio:auto!important;border:0;border-radius:0}
+#out{display:none;transform:none}
+body.nomirror #video,body.nomirror #overlay{transform:none}
+body.cam #out{display:block}
+body.cam #video,body.cam #overlay{visibility:hidden}
+.camhint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font:14px Inter,sans-serif;padding:8px 14px;border-radius:8px;display:none;z-index:5}
+body.cam .camhint{display:block}
+body.fs{overflow:hidden;background:#000}
+body.fs header,body.fs aside{display:none}
+body.fs main{display:block;padding:0;max-width:none}
+body.fs .stage{width:100vw;height:100vh;aspect-ratio:auto!important;border:0;border-radius:0}
+.quick{position:fixed;top:0;left:0;bottom:0;width:320px;max-width:85vw;background:rgba(6,13,10,.9);backdrop-filter:blur(10px);border-right:1px solid var(--line);padding:14px;overflow-y:auto;z-index:6;display:none;flex-direction:column;gap:10px}
+.quick .pane{display:flex}
+body.fs .quick{display:flex}
+body.fs.qhide .quick{display:none}
+.quick .bar{display:flex;gap:8px;flex-wrap:wrap}
+.quick .bar button{padding:8px 12px;min-height:38px;font-size:13px}
+.qopen{position:fixed;top:12px;left:12px;z-index:6;display:none;background:rgba(0,0,0,.6)!important}
+body.fs.qhide .qopen{display:block}
+.recdot{position:absolute;top:12px;left:12px;display:none;align-items:center;gap:8px;background:rgba(0,0,0,.6);color:#fff;font:600 14px Inter,sans-serif;padding:5px 12px;border-radius:20px;z-index:2}
+.recdot::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.recdot::before{animation:none}*{transition:none!important}}
+.clips{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.clip{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.clip video,.clip img{position:static;transform:none;width:96px;height:54px;object-fit:cover;border-radius:6px;background:#000}
+.clip div{flex:1;font-size:12px;color:var(--dim)}
+.clip a{color:var(--acc);font-weight:600;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter div{height:100%;width:0;background:var(--acc);transition:width .05s}
+select{font:14px Inter,sans-serif;width:100%;min-height:40px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:0 10px;margin:2px 0 6px}
+.field{display:block;padding:6px 0 0;color:var(--dim);font-size:12px;cursor:default}
+.emo{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.emo i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.emo i b{display:block;height:100%;width:0;transition:width .15s}
+.emo span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+.note{font-size:12.5px;color:var(--dim);margin:8px 0 0}
+.note b{color:var(--ink)}
+ol.note{padding-left:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:middle}
+.left{display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:36px;padding:6px 14px;border-radius:999px;background:var(--panel);color:var(--dim);border:1px solid var(--line2);font-size:13px}
+.chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line2);margin-right:8px;vertical-align:1px}
+.chip[aria-pressed=true]{color:var(--ink);border-color:rgba(0,224,138,.55);background:rgba(0,224,138,.09)}
+.chip[aria-pressed=true]::before{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+body.fs .chips,body.cam .chips{display:none}
+body.fs .left,body.cam .left{display:block}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0f2219;border:1px solid var(--line2);color:var(--ink);padding:10px 16px;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:20;transition:opacity .2s,transform .2s;max-width:min(560px,90vw);font-size:14px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:#ff6b6b}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#002414" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20l3-6 3-4 3 4 3 6"/><circle cx="12" cy="5" r="2"/></svg></div>
+    <h1>Body &amp; Hand <span>Tracker</span></h1>
+  </div>
+  <div class="actions">
+    <span id="vcam" class="pill" hidden>Virtual camera: connecting …</span>
+    <button id="start">Start camera</button>
+    <button id="rec" class="rec" disabled>● Start recording</button>
+    <button id="shot" class="ghost" disabled title="Photo (F)">Photo</button>
+    <button id="xrbtn" class="rec" hidden disabled title="Meta Quest: see everything over the real room">Mixed Reality</button>
+    <span class="sep"></span>
+    <button id="fsbtn" class="ghost" title="Full screen (V)">Full screen</button>
+    <button id="clear" class="ghost" title="Clear motion trails">Clear trails</button>
+  </div>
+</header>
+
+<div class="quick" id="quick">
+  <div class="bar">
+    <button id="qhide" class="ghost">◀ Hide</button>
+    <button id="qexit" class="ghost">Exit full screen</button>
+  </div>
+  <div class="bar">
+    <button id="qstart">Start camera</button>
+    <button id="qrec" class="rec">● Record</button>
+    <button id="qshot" class="ghost">Photo</button>
+    <button id="qclear" class="ghost">Clear trails</button>
+  </div>
+  <p class="note" style="margin:0">Keys: <kbd>H</kbd> panel · <kbd>V</kbd> full screen · <kbd>M</kbd> mirror · <kbd>R</kbd> record · <kbd>F</kbd> photo · <kbd>Esc</kbd> exit</p>
+</div>
+<button class="qopen ghost" id="qopen">☰ Settings</button>
+<div class="camhint" id="camhint">Camera view · Esc or K to exit</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<main>
+  <div class="left">
+  <div class="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+    <canvas id="out"></canvas>
+    <div class="recdot" id="recdot">REC 0:00</div>
+    <div class="hud"><span id="hudFps"></span><span id="hudLat"></span></div>
+    <div class="msg" id="msg"><button class="bigstart" id="bigstart">▶ Start camera</button><small>Hands, body, face and objects are recognised live.<br>Everything stays on your computer.</small></div>
+  </div>
+  <div class="chips" id="chips" aria-label="Quick on/off"></div>
+  </div>
+
+  <aside>
+    <nav class="tabs" role="tablist">
+      <button data-tab="live" class="on" role="tab">Live</button>
+      <button data-tab="settings" role="tab">Options</button>
+      <button data-tab="rec" role="tab">Record</button>
+      <button data-tab="cam" role="tab">Camera</button>
+    </nav>
+    <div class="panes">
+      <section class="pane on" data-pane="live">
+        <div class="tiles">
+          <div class="tile"><small>Hands</small><div class="big" id="count">0</div></div>
+          <div class="tile"><small>Fingers</small><div class="big" id="fcount">0</div></div>
+          <div class="tile"><small>Bodies</small><div class="big" id="bcount">0</div></div>
+          <div class="tile"><small>Objects</small><div class="big" id="ocount">0</div></div>
+        </div>
+        <div class="card">
+          <h3>Hands</h3>
+          <div class="fingers" id="fingers"></div>
+          <div class="row"><span>Gesture</span><b id="gesture">–</b></div>
+          <div class="row"><span>Hand 1</span><b id="h0">–</b></div>
+          <div class="row"><span>Hand 2</span><b id="h1">–</b></div>
+        </div>
+        <div class="card">
+          <h3>Emotion</h3>
+          <div class="big sm" id="emoTop">–</div>
+          <div id="emoBars"></div>
+        </div>
+        <div class="card">
+          <h3>Objects</h3>
+          <div id="olist"><div class="row"><span>–</span><b></b></div></div>
+        </div>
+        <div class="card">
+          <h3>Body</h3>
+          <div class="row"><span>Posture</span><b id="bpose">–</b></div>
+          <div class="row"><span>Elbows L / R</span><b id="belbow">–</b></div>
+          <div class="row"><span>Knees L / R</span><b id="bknee">–</b></div>
+          <div class="row"><span>Shoulder tilt</span><b id="btilt">–</b></div>
+        </div>
+        <details class="card">
+          <summary>Index fingertip</summary>
+          <div class="row"><span>x</span><b id="px">–</b></div>
+          <div class="row"><span>y</span><b id="py">–</b></div>
+          <div class="row"><span>Depth z</span><b id="pz">–</b></div>
+          <div class="row"><span>Pinch</span><b id="pinch">–</b></div>
+        </details>
+        <div class="card">
+          <h3>Performance</h3>
+          <div class="row"><span>Frames/s · work time</span><b id="fps">–</b></div>
+          <div class="row"><span>Virtual camera delay</span><b id="lat">–</b></div>
+        </div>
+      </section>
+
+      <section class="pane" data-pane="settings" id="settings">
+        <div class="card" id="xrCard" hidden>
+          <h3>Mixed Reality (Meta Quest)</h3>
+          <p class="note" style="margin-top:0">Press <b>Mixed Reality</b> at the top: you see all lines and boxes over the real room. Everything else works like on the PC.</p>
+          <label class="sw">My hands from Quest hand tracking (exact) <input type="checkbox" id="optXrHands" checked></label>
+          <label class="field" for="xrFov">Line-up – size: <span id="vXrFov"></span>°</label>
+          <input type="range" id="xrFov" min="50" max="110" step="any" value="72" style="width:100%">
+          <label class="field" for="xrYaw">Line-up – left / right: <span id="vXrYaw"></span>°</label>
+          <input type="range" id="xrYaw" min="-15" max="15" step="any" value="0" style="width:100%">
+          <label class="field" for="xrPitch">Line-up – up / down: <span id="vXrPitch"></span>°</label>
+          <input type="range" id="xrPitch" min="-20" max="20" step="any" value="-4" style="width:100%">
+          <label class="field" for="xrLat">Camera delay: <span id="vXrLat"></span> ms</label>
+          <input type="range" id="xrLat" min="0" max="250" step="any" value="70" style="width:100%">
+          <p class="note">In the headset with controllers: <b>left stick</b> moves the picture, <b>right stick</b> up/down = size, left/right = delay. <b>A</b> = start/stop recording, <b>B</b> = leave Mixed Reality.</p>
+        </div>
+        <div class="card">
+          <h3>Picture</h3>
+          <label class="sw">Show camera picture <input type="checkbox" id="optVideo" checked></label>
+          <label class="sw">Mirrored (like a mirror) <kbd>M</kbd> <input type="checkbox" id="optMirror"></label>
+        </div>
+        <div class="card">
+          <h3>Hands</h3>
+          <label class="sw">Hand tracking <input type="checkbox" id="optHands" checked></label>
+          <label class="sw">Skeleton lines <input type="checkbox" id="optSkel" checked></label>
+          <label class="sw">Joint dots <input type="checkbox" id="optJoints" checked></label>
+          <label class="sw">Fingertip trails <input type="checkbox" id="optTrail" checked></label>
+          <label class="sw">Point numbers (0–20) <input type="checkbox" id="optIds"></label>
+        </div>
+        <div class="card">
+          <h3>Body &amp; face</h3>
+          <label class="sw">Body tracking <input type="checkbox" id="optBody" checked></label>
+          <label class="sw">Boxes around hands and bodies <input type="checkbox" id="optBox" checked></label>
+          <label class="sw">Hide faces <input type="checkbox" id="optPixel" checked></label>
+          <label class="field" for="hideStyle">How to hide the face</label>
+          <select id="hideStyle">
+            <option value="pixel" selected>Pixelate</option>
+            <option value="box">Black box</option>
+            <option value="oval">Black face shape</option>
+          </select>
+          <label class="sw">Face box <input type="checkbox" id="optFaceBox" checked></label>
+          <label class="sw">Emotion above the face <input type="checkbox" id="optEmotion" checked></label>
+        </div>
+        <div class="card">
+          <h3>Objects</h3>
+          <label class="sw">Detect + mark objects <input type="checkbox" id="optObj" checked></label>
+          <label class="sw">Mark people as objects too <input type="checkbox" id="optObjPerson"></label>
+          <label class="sw">Better detection of objects in your hand <input type="checkbox" id="optObjZoom" checked></label>
+          <label class="field" for="objModel">Model</label>
+          <select id="objModel">
+            <option value="efficientdet_lite2" selected>Accurate (slower)</option>
+            <option value="efficientdet_lite0">Fast</option>
+          </select>
+          <label class="field" for="objMin">Minimum confidence</label>
+          <select id="objMin">
+            <option value="0.3">30 % (finds more, more mistakes)</option>
+            <option value="0.45" selected>45 %</option>
+            <option value="0.6">60 % (only sure hits)</option>
+          </select>
+        </div>
+        <div class="card">
+          <h3>Gesture</h3>
+          <label class="sw">“Be right back” gesture <kbd>X</kbd> <input type="checkbox" id="optBrb" checked></label>
+          <details style="margin-top:6px">
+            <summary class="note" style="cursor:pointer;margin:0">How does the gesture work?</summary>
+            <p class="note"><b>Be right back:</b> make fists with both hands and stack them horizontally, hold briefly → the picture turns black with “Be right back”. Again (or key <kbd>X</kbd>) → the picture is back.</p>
+          </details>
+        </div>
+        <div class="card">
+          <h3>Performance &amp; delay</h3>
+          <label class="field" for="pcLoad">Load on your PC</label>
+          <select id="pcLoad">
+            <option value="normal" selected>Normal (smoothest tracking)</option>
+            <option value="gentle">Gentle (games &amp; other programs stay smooth)</option>
+            <option value="min">Very gentle (lowest load, tracking a bit choppier)</option>
+          </select>
+          <label class="field" for="speed">Performance</label>
+          <select id="speed">
+            <option value="auto" selected>Automatic (recommended)</option>
+            <option value="fast">Smoothest</option>
+            <option value="exact">Everything every frame (slow)</option>
+          </select>
+          <label class="field" for="model">Body detection</label>
+          <select id="model">
+            <option value="heavy">Accurate (slower)</option>
+            <option value="full" selected>Normal (recommended)</option>
+            <option value="lite">Fast (less accurate)</option>
+          </select>
+          <label class="sw">Low-light boost (better tracking in dark rooms) <input type="checkbox" id="optBoost" checked></label>
+          <p class="note" id="boostInfo" style="margin:0"></p>
+          <label class="field" for="camFps">Camera frame rate</label>
+          <select id="camFps">
+            <option value="60" selected>60 FPS (smoothest, if your camera can)</option>
+            <option value="30">30 FPS</option>
+          </select>
+          <label class="field" for="res">Camera resolution</label>
+          <select id="res">
+            <option value="1280x720" selected>HD 1280×720 (sees the body better)</option>
+            <option value="640x480">640×480 (faster, if your mic cuts out)</option>
+          </select>
+          <label class="sw">Smooth movement (less jitter) <input type="checkbox" id="optSmooth" checked></label>
+          <p class="note">For less delay: object model “Fast”, resolution 640×480 or objects off. Whole body: about 2–3 m away, good light from the front.</p>
+        </div>
+        <details class="card">
+          <summary>Colours</summary>
+          <div class="legend">
+            <span style="--c:#ffd84d">Thumb</span><span style="--c:#00e08a">Index</span>
+            <span style="--c:#36c6ff">Middle</span><span style="--c:#b38cff">Ring</span>
+            <span style="--c:#ff6b9a">Little</span><span style="--c:#ffffff">Palm</span>
+          </div>
+          <div class="legend" style="margin-top:8px">
+            <span style="--c:#ff9f40">Body left</span><span style="--c:#4da3ff">Body right</span>
+            <span style="--c:#ffffff">Torso</span><span style="--c:#00e08a">Body box</span><span style="--c:#ff4d4d">Face (pixelated)</span>
+          </div>
+        </details>
+        <button id="resetSettings" class="ghost wide">Reset settings</button>
+      </section>
+
+      <section class="pane" data-pane="rec">
+        <div class="card">
+          <h3>Recording</h3>
+          <label class="sw">Record microphone too <input type="checkbox" id="recMic" checked></label>
+          <label class="sw">Show info (gesture, posture, time) <input type="checkbox" id="recInfo" checked></label>
+          <label class="field" for="recQ">Quality</label>
+          <select id="recQ">
+            <option value="8000000" selected>High (8 Mbit/s)</option>
+            <option value="4000000">Medium (4 Mbit/s)</option>
+            <option value="16000000">Very high (16 Mbit/s)</option>
+          </select>
+          <p class="note">It records exactly what you see in the picture. Keys: <kbd>R</kbd> record, <kbd>F</kbd> photo.</p>
+          <div class="clips" id="clips"></div>
+        </div>
+        <div class="card">
+          <h3>Microphone test</h3>
+          <button id="mic" class="ghost wide">Turn microphone on</button>
+          <div class="meter"><div id="level"></div></div>
+          <p class="note" id="micNote">Shows whether your mic works at the same time as the camera. The volume is not changed.</p>
+        </div>
+      </section>
+
+      <section class="pane" data-pane="cam">
+        <div class="card">
+          <h3>As a camera in Discord, Zoom, Teams …</h3>
+          <p class="note" id="vcamHelp" style="margin-top:0">Start the tracker with the program <b>TrackerKamera.exe</b>. Your PC then has a camera called <b>“Tracker Kamera”</b> – no OBS needed.</p>
+          <p class="note">Important: don’t pick your real webcam in Discord/Zoom – the tracker is already using it.</p>
+          <label class="sw" style="margin-top:6px">Mirror the virtual camera <input type="checkbox" id="optVcamFlip"></label>
+          <p class="note" style="margin-top:2px">Discord shows <b>you</b> your own picture mirrored – your friends see it the right way round. Only turn this on if it arrives backwards for the <b>others</b> too.</p>
+        </div>
+        <div class="card" id="diag" hidden>
+          <h3>Camera check</h3>
+          <div class="row"><span>Driver for 64-bit apps</span><b id="d64">…</b></div>
+          <div class="row"><span>Driver for 32-bit apps</span><b id="d32">…</b></div>
+          <div class="row"><span>Opened by an app</span><b id="dOpen">…</b></div>
+          <div class="row"><span>Pictures sent to the camera</span><b id="dFrames">…</b></div>
+          <p class="note" id="dHint"></p>
+          <button id="reinstall" class="ghost wide" style="margin-top:10px">Reinstall camera driver</button>
+          <button id="vcamDel" class="ghost wide" hidden style="margin-top:8px">Remove “Tracker Kamera” from this PC</button>
+        </div>
+        <details class="card">
+          <summary>With OBS instead of the program</summary>
+          <ol class="note" style="margin-top:0">
+            <li>“Start camera”, then “Camera view” below. The window then shows only the picture.</li>
+            <li>In OBS: Source → “Window Capture” → this window.</li>
+            <li>In OBS click “Start Virtual Camera”, in Discord pick “OBS Virtual Camera”.</li>
+          </ol>
+          <label class="field" for="camBg">Background in camera view</label>
+          <select id="camBg">
+            <option value="video" selected>Camera picture + lines</option>
+            <option value="green">Only lines on green (green screen)</option>
+            <option value="dark">Only lines on black</option>
+          </select>
+          <button id="camview" class="ghost wide">Camera view (for OBS)</button>
+          <p class="note">Black picture in OBS? Turn off hardware acceleration in the browser.</p>
+        </details>
+        <p class="note" style="text-align:center">Version <span id="ver"></span></p>
+      </section>
+    </div>
+  </aside>
+</main>
+
+<script type="module">
+import { HandLandmarker, PoseLandmarker, FaceLandmarker, ObjectDetector, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const $ = id => document.getElementById(id);
+
+// ---------- settings are remembered between starts ----------
+const SAVED = [...document.querySelectorAll("#settings input[id], #settings select[id], [data-pane=rec] input[id], [data-pane=rec] select[id], #camBg, #optVcamFlip")]
+  .filter(el => el.id !== "optMirror");
+for (const el of SAVED) {
+  let v = null; try { v = localStorage.getItem("set:" + el.id); } catch {}
+  if (v !== null) {
+    if (el.type === "checkbox") el.checked = v === "1";
+    else if (!el.options || [...el.options].some(o => o.value === v)) el.value = v;
+  }
+  el.addEventListener("change", () => { try { localStorage.setItem("set:" + el.id, el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value); } catch {} });
+}
+$("resetSettings").addEventListener("click", () => {
+  try { Object.keys(localStorage).filter(k => k.startsWith("set:")).forEach(k => localStorage.removeItem(k)); } catch {}
+  location.reload();
+});
+
+// ---------- tabs ----------
+function showTab(name) {
+  document.querySelectorAll(".tabs button").forEach(b => { b.classList.toggle("on", b.dataset.tab === name); b.setAttribute("aria-selected", b.dataset.tab === name); });
+  document.querySelectorAll("aside .pane").forEach(p => p.classList.toggle("on", p.dataset.pane === name));
+  try { localStorage.setItem("tab", name); } catch {}
+}
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+try { const t = localStorage.getItem("tab"); if (t && document.querySelector(`.tabs [data-tab="${t}"]`)) showTab(t); } catch {}
+
+// ---------- quick on/off buttons under the picture ----------
+const CHIPS = [["optHands", "Hands"], ["optBody", "Body"], ["optPixel", "Hide face"], ["optFaceBox", "Face box"], ["optEmotion", "Emotion"],
+               ["optObj", "Objects"], ["optTrail", "Trails"], ["optBrb", "Be right back"], ["optMirror", "Mirror"]];
+const chipSync = [];
+for (const [id, text] of CHIPS) {
+  const el = $(id), b = document.createElement("button");
+  b.className = "chip"; b.textContent = text; b.type = "button";
+  const sync = () => b.setAttribute("aria-pressed", el.checked);
+  b.addEventListener("click", () => { el.checked = !el.checked; el.dispatchEvent(new Event("change", { bubbles: true })); sync(); });
+  el.addEventListener("change", sync); sync(); chipSync.push(sync);
+  $("chips").append(b);
+}
+setInterval(() => chipSync.forEach(f => f()), 400);   // keyboard shortcuts change boxes directly
+
+// ---------- short messages at the bottom ----------
+function toast(text, err = false) {
+  const el = $("toast"); el.textContent = text; el.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.className = "toast", 4500);
+}
+const video = $("video"), canvas = $("overlay"), ctx = canvas.getContext("2d");
+
+// Mixed Reality state (Meta Quest), see "Mixed Reality" further down
+const xrs = { session: null, ref: null, gl: null, hist: [], ver: 0, texVer: -1, ovPose: null, lastBtn: {}, msg: "", msgUntil: 0, wasMirror: false };
+
+// mirror on/off (off = how others see you, e.g. in OBS/Discord)
+let MIRROR = false;
+try { MIRROR = localStorage.getItem("mirror") === "1"; } catch {}
+function setMirror(on) {
+  MIRROR = on;
+  $("optMirror").checked = on;
+  document.body.classList.toggle("nomirror", !on);
+  try { localStorage.setItem("mirror", on ? "1" : "0"); } catch {}
+}
+setMirror(MIRROR);
+$("optMirror").addEventListener("change", e => setMirror(e.target.checked));
+
+// Finger chains (landmark indices) and colors
+const FINGERS = [
+  { name: "Thumb",  color: "#ffd84d", pts: [0, 1, 2, 3, 4] },
+  { name: "Index",   color: "#00e08a", pts: [0, 5, 6, 7, 8] },
+  { name: "Middle",  color: "#36c6ff", pts: [9, 10, 11, 12] },
+  { name: "Ring",    color: "#b38cff", pts: [13, 14, 15, 16] },
+  { name: "Little",   color: "#ff6b9a", pts: [0, 17, 18, 19, 20] },
+];
+const PALM = [[5, 9], [9, 13], [13, 17]];
+const TIPS = [4, 8, 12, 16, 20];
+const TRAIL_LEN = 40;
+
+$("fingers").innerHTML = FINGERS.map(f => `<i data-c="${f.color}">${f.name}</i>`).join("");
+const fingerEls = [...$("fingers").children];
+
+let landmarker = null, zoomHands = null, poser = null, objDet = null, running = false, lastVideoTime = -1;
+let trails = [{}, {}, {}, {}, {}, {}];     // per hand slot: {tipIndex: [{x,y}]}
+let fpsT = performance.now(), fpsN = 0;
+
+async function init() {
+  $("msg").textContent = "Loading detection models …";
+  const files = await FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  visionFiles = files;
+  // all models load at the same time (much faster start than one after another)
+  let done = 0; const total = 4;
+  const step = p => p.then(r => { done++; if (!running) $("msg").textContent = `Loading detection models … ${done}/${total}`; return r; });
+  const hands = async () => {
+    const opts = {
+      baseOptions: {
+        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+        delegate: "GPU",
+      },
+      runningMode: "VIDEO",
+      numHands: 4,
+      minHandDetectionConfidence: 0.35,
+      minHandPresenceConfidence: 0.3,
+      minTrackingConfidence: 0.3,
+    };
+    let l;
+    try { l = await HandLandmarker.createFromOptions(files, opts); }
+    catch { opts.baseOptions.delegate = "CPU"; l = await HandLandmarker.createFromOptions(files, opts); }
+    // second hand model that looks at a zoomed-in crop around each wrist the body model finds
+    const zopts = { ...opts, runningMode: "IMAGE", numHands: 2, minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3,
+                    baseOptions: { ...opts.baseOptions } };
+    try { zoomHands = await HandLandmarker.createFromOptions(files, zopts); } catch { zoomHands = null; }
+    return l;
+  };
+  const face = async () => {
+    const fopts = {
+      baseOptions: {
+        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        delegate: "GPU",
+      },
+      runningMode: "VIDEO",
+      numFaces: 4,
+      outputFaceBlendshapes: true,          // 52 face muscle values -> emotions
+      minFaceDetectionConfidence: 0.35,
+      minFacePresenceConfidence: 0.35,
+      minTrackingConfidence: 0.35,
+    };
+    try { faceDet = await FaceLandmarker.createFromOptions(files, fopts); }
+    catch { fopts.baseOptions.delegate = "CPU"; faceDet = await FaceLandmarker.createFromOptions(files, fopts); }
+  };
+  const [l] = await Promise.all([step(hands()), step(face()), step(loadObjects($("objModel").value)), step(loadPose($("model").value))]);
+  landmarker = l;
+}
+
+let visionFiles = null;
+// object detector (80 everyday object types) runs in its own background thread:
+// it is the heaviest model, and here it can never hold up the picture or the lines
+const MP_BASE = new URL("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/", location.href).href;
+const OBJ_WORKER = `
+let det = null, lib = null;
+onmessage = async e => {
+  const m = e.data;
+  if (m.t === "load") {
+    try {
+      if (!lib) {
+        const src = await (await fetch(m.base + "vision_bundle.cjs")).text();
+        const mod = { exports: {} };
+        new Function("module", "exports", src)(mod, mod.exports);
+        lib = mod.exports;
+      }
+      const { ObjectDetector, FilesetResolver } = lib;
+      const files = await FilesetResolver.forVisionTasks(m.base + "wasm");
+      const old = det; det = null; if (old) old.close();
+      // CPU on purpose: keeps the GPU free for hands/body/face on the main thread
+      const o = { baseOptions: { modelAssetPath: m.url, delegate: "CPU" }, runningMode: "IMAGE", scoreThreshold: 0.2, maxResults: 20 };
+      try { det = await ObjectDetector.createFromOptions(files, o); }
+      catch { o.baseOptions.delegate = "GPU"; det = await ObjectDetector.createFromOptions(files, o); }
+      postMessage({ t: "ready" });
+    } catch (err) { postMessage({ t: "error", msg: String((err && err.message) || err) }); }
+    return;
+  }
+  if (m.t === "detect") {
+    let out = [];
+    try {
+      if (det) out = (det.detect(m.bmp).detections || []).map(d => ({
+        categories: d.categories.map(c => ({ categoryName: c.categoryName, score: c.score })),
+        boundingBox: { originX: d.boundingBox.originX, originY: d.boundingBox.originY, width: d.boundingBox.width, height: d.boundingBox.height } }));
+    } catch (err) {}
+    m.bmp.close();
+    postMessage({ t: "result", dets: out, meta: m.meta });
+  }
+};`;
+const objW = { worker: null, ready: false, busy: false, sentAt: 0, n: 0, result: null };
+function loadObjects(kind) {
+  return new Promise(resolve => {
+    objW.ready = false; objDet = null; objTracks = [];
+    if (!objW.worker) {
+      objW.worker = new Worker(URL.createObjectURL(new Blob([OBJ_WORKER], { type: "text/javascript" })));
+      objW.worker.onmessage = e => {
+        const m = e.data;
+        if (m.t === "ready") { objW.ready = true; objW.busy = false; objDet = objW; objW.done?.(); }
+        else if (m.t === "error") { console.warn("object detection:", m.msg); objW.done?.(); }
+        else if (m.t === "result") { objW.busy = false; objW.doneAt = performance.now(); objW.result = objResult(m.dets, m.meta); }
+      };
+    }
+    objW.done = () => { objW.done = null; resolve(); };
+    objW.worker.postMessage({ t: "load", base: MP_BASE, url: `https://storage.googleapis.com/mediapipe-models/object_detector/${kind}/float16/1/${kind}.tflite` });
+  });
+}
+// hand the background thread a new picture as soon as it is free:
+// whole picture and (if wanted) a zoomed-in crop around a hand, taking turns
+function objRequest(res) {
+  const now = performance.now();
+  if (objW.busy && now - objW.sentAt < 3000) return;
+  if (now - (objW.doneAt || 0) < { normal: 120, gentle: 400, min: 1000 }[pcLoad()]) return;
+  const W = canvas.width, H = canvas.height, hands = res.landmarks || [];
+  const zoom = $("optObjZoom").checked && hands.length && (objW.n++ % 2 === 1);
+  let meta, bmpP;
+  if (zoom) {
+    const lm = hands[objW.n % hands.length];
+    const xs = lm.map(p => p.x * W), ys = lm.map(p => p.y * H);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const palm = Math.hypot((lm[0].x - lm[9].x) * W, (lm[0].y - lm[9].y) * H);
+    const size = Math.round(Math.min(Math.max(palm * 4, 200), W, H));
+    const x0 = Math.round(Math.min(Math.max(cx - size / 2, 0), W - size)), y0 = Math.round(Math.min(Math.max(cy - size / 2, 0), H - size));
+    meta = { zoom: true, x0, y0, k: size / 384 };
+    bmpP = createImageBitmap(mlSrc, x0, y0, size, size, { resizeWidth: 384, resizeHeight: 384 });
+  } else {
+    const w = Math.min(W, 640), h = Math.round(H * w / W);
+    meta = { zoom: false, x0: 0, y0: 0, k: W / w };
+    bmpP = createImageBitmap(mlSrc, { resizeWidth: w, resizeHeight: h });
+  }
+  objW.busy = true; objW.sentAt = now;
+  bmpP.then(bmp => objW.worker.postMessage({ t: "detect", bmp, meta }, [bmp]), () => { objW.busy = false; });
+}
+function objResult(dets, meta) {
+  const all = [];
+  for (const d of dets) {
+    const n = d.categories?.[0]?.categoryName, b = d.boundingBox;
+    if (meta.zoom) {
+      if (n === "person") continue;                                   // the hand itself is not an object
+      if (b.width * b.height > 384 * 384 * 0.8) continue;             // whole crop = probably the hand/arm
+    }
+    all.push({ categories: d.categories, boundingBox: { originX: meta.x0 + b.originX * meta.k, originY: meta.y0 + b.originY * meta.k, width: b.width * meta.k, height: b.height * meta.k } });
+  }
+  // remove duplicates (same type, strong overlap)
+  const box = d => ({ x: d.boundingBox.originX, y: d.boundingBox.originY, w: d.boundingBox.width, h: d.boundingBox.height });
+  all.sort((a, b) => (b.categories?.[0]?.score || 0) - (a.categories?.[0]?.score || 0));
+  const out = all.filter((d, i) => !all.slice(0, i).some(e => e.categories?.[0]?.categoryName === d.categories?.[0]?.categoryName && iou(box(e), box(d)) > 0.45));
+  out.zoom = meta.zoom;
+  return out;
+}
+async function loadPose(kind) {
+  const old = poser; poser = null;           // detection pauses while loading
+  old?.close();
+  const popts = {
+    baseOptions: {
+      modelAssetPath: `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${kind}/float16/1/pose_landmarker_${kind}.task`,
+      delegate: "GPU",
+    },
+    runningMode: "VIDEO",
+    numPoses: 3,
+    // lower thresholds: keeps finding the body when it's far away, dark or partly hidden
+    minPoseDetectionConfidence: 0.3,
+    minPosePresenceConfidence: 0.3,
+    minTrackingConfidence: 0.3,
+  };
+  let p;
+  try { p = await PoseLandmarker.createFromOptions(visionFiles, popts); }
+  catch { popts.baseOptions.delegate = "CPU"; p = await PoseLandmarker.createFromOptions(visionFiles, popts); }
+  poser = p; smooth = [];
+}
+
+function camSize() { const [w, h] = $("res").value.split("x").map(Number); return { width: { ideal: w }, height: { ideal: h } }; }
+
+async function start() {
+  $("start").disabled = true;
+  try {
+    // camera and models start at the same time
+    const camP = navigator.mediaDevices.getUserMedia({ video: { ...camSize(), frameRate: { ideal: camFpsWanted() } }, audio: false });
+    camP.catch(() => {});
+    if (!landmarker) { try { await init(); } catch (e) { camP.then(st => st.getTracks().forEach(t => t.stop()), () => {}); throw e; } }
+    $("msg").textContent = "Starting camera …";
+    const stream = await camP;
+    video.srcObject = stream;
+    camFps = Math.min(60, Math.max(15, stream.getVideoTracks()[0]?.getSettings?.().frameRate || 30));
+    await video.play();
+    $("msg").style.display = "none";
+    $("start").textContent = "Running";
+    $("rec").disabled = $("shot").disabled = $("xrbtn").disabled = false;
+    running = true;
+    nextFrame(loop);
+  } catch (e) {
+    $("msg").textContent = "Error: " + (e.message || e) + " — check the camera permission and your internet connection.";
+    toast("Start failed: " + (e.message || e), true);
+    $("start").disabled = false;
+  }
+}
+
+
+
+
+const snap = document.createElement("canvas"), snapCtx = snap.getContext("2d", { alpha: false });
+let snapOk = false;
+
+// ---------- Speed: spread the heavy models over several frames ----------
+let camFps = 30;
+let frameNo = 0, workMs = 0, panelT = 0, lastBodies = [], lastFaces = [], tier = 1;
+// ---------- Low-light boost: trackers get a brightened copy when the room is dark ----------
+// (you still see the normal picture; only the AI looks at the brighter one)
+const boostCv = document.createElement("canvas"), boostCtx = boostCv.getContext("2d", { alpha: false });
+const meterCv = document.createElement("canvas"), meterCtx = meterCv.getContext("2d", { willReadFrequently: true });
+meterCv.width = 32; meterCv.height = 18;
+const boost = { t: 0, gain: 1 };
+let mlSrc = null;
+function lightBoost() {
+  if (!$("optBoost").checked) return video;
+  const now = performance.now();
+  if (now - boost.t > 400) {     // measure the brightness ~2x a second
+    boost.t = now;
+    meterCtx.drawImage(video, 0, 0, 32, 18);
+    const d = meterCtx.getImageData(0, 0, 32, 18).data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+    const mean = sum / (d.length / 4) / 255;
+    const want = mean < 0.3 ? Math.min(2.6, 0.4 / Math.max(mean, 0.05)) : 1;
+    boost.gain += (want - boost.gain) * 0.5;
+    $("boostInfo").textContent = boost.gain > 1.15 ? `dark room – brightened ${boost.gain.toFixed(1)}×` : "";
+  }
+  if (boost.gain <= 1.15) return video;
+  const W = video.videoWidth, H = video.videoHeight;
+  if (boostCv.width !== W || boostCv.height !== H) { boostCv.width = W; boostCv.height = H; }
+  boostCtx.filter = `brightness(${boost.gain.toFixed(2)}) contrast(1.12) saturate(1.1)`;
+  boostCtx.drawImage(video, 0, 0);
+  return boostCv;
+}
+
+// ---------- Load on the PC: gentle modes leave room for games / other programs ----------
+const pcLoad = () => $("pcLoad").value;
+const camFpsWanted = () => Math.min(+$("camFps").value, pcLoad() === "normal" ? 60 : pcLoad() === "gentle" ? 30 : 24);
+let lastProc = 0;
+// gentle: at most ~30 tracked pictures/s and the tracker is idle at least 1/3 of the time;
+// very gentle: at most ~15/s and idle at least 2/3 of the time
+function pcSkip(now) {
+  const L = pcLoad();
+  if (L === "normal") return !!xrs.session && now - lastProc < Math.max(1000 / 31, workMs * 0.8) - 3;
+  const gap = L === "gentle" ? Math.max(1000 / 31, workMs * 1.5) : Math.max(1000 / 16, workMs * 3);
+  return now - lastProc < gap - 3;
+}
+$("pcLoad").addEventListener("change", () => {
+  const tr = video.srcObject?.getVideoTracks?.()[0];
+  tr?.applyConstraints?.({ frameRate: { ideal: camFpsWanted() } }).then(() => { camFps = Math.min(60, Math.max(15, tr.getSettings?.().frameRate || 30)); }).catch(() => {});
+});
+
+function schedule() {
+  const mode = $("speed").value;
+  if (mode === "exact") return { pose: 1, face: 1, obj: 1, handZoom: 1 };
+  if (mode === "auto") {
+    // adapt to the computer: work time per frame vs. the time between camera pictures
+    const budget = 1000 / camFps;
+    if (workMs > budget * 1.15 && tier < 2) { tier++; workMs = budget * 0.9; }
+    else if (workMs < budget * 0.5 && tier > 0) { tier--; workMs = budget * 0.7; }
+  } else tier = 2;
+  return [{ pose: 1, face: 1, obj: 2, handZoom: 1 },
+          { pose: 2, face: 2, obj: 3, handZoom: 2 },
+          { pose: 2, face: 2, obj: 5, handZoom: 3 }][pcLoad() === "min" ? (tier = 2) : pcLoad() === "gentle" ? (tier = Math.max(tier, 1)) : tier];
+}
+
+function loop() {
+  if (!running) return;
+  if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    document.querySelector(".stage").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+  }
+  if (video.currentTime !== lastVideoTime && !pcSkip(performance.now())) {
+    lastVideoTime = video.currentTime; lastProc = performance.now();
+    const capPose = xrCapture();
+    // keep the exact picture the lines are calculated from (for camera output / recording)
+    if (recorder || vcamReady() || document.body.classList.contains("cam")) {
+      if (snap.width !== video.videoWidth || snap.height !== video.videoHeight) { snap.width = video.videoWidth; snap.height = video.videoHeight; }
+      snapCtx.drawImage(video, 0, 0); snapOk = true;
+    } else snapOk = false;
+    mlSrc = lightBoost();
+    const t = performance.now();
+    frameNo++;
+    const S = schedule();
+    const pix = $("optPixel").checked, wantHands = $("optHands").checked;
+    const showBody = $("optBody").checked;
+    const wantFaces = pix || $("optFaceBox").checked || $("optEmotion").checked;
+    // body model: every frame when its lines are shown, otherwise (only helping hands/faces) less often
+    let bodies = lastBodies;
+    if ((showBody || wantFaces || wantHands) && poser) {
+      if (showBody || frameNo % S.pose === 0) bodies = lastBodies = smoothBodies(poser.detectForVideo(mlSrc, t).landmarks || []);
+    } else bodies = lastBodies = [];
+    const pose = { landmarks: bodies };
+    const res = wantHands ? trackHands(t, bodies, frameNo % S.handZoom === 0) : { landmarks: [], hands: [] };
+    // faces: every frame while pixelating (privacy), otherwise every other frame
+    let faces = [];
+    if (wantFaces) faces = lastFaces = (pix || frameNo % S.face === 0) ? findFaces(bodies, t) : lastFaces;
+    updateEmoPanel(faces);
+    updateBrb(res, t);
+    // objects: heaviest model -> full picture every few frames, hand zoom in between; boxes glide every frame
+    let objs;
+    if ($("optObj").checked && objDet) {
+      objRequest(res);
+      const r = objW.result; objW.result = null;
+      objs = trackObjects(r);
+    } else { objs = objTracks = []; objW.result = null; }
+    draw(xrHideOwnHands(res, capPose), showBody ? pose : { landmarks: [] }, faces, objs);
+    xrDrawn(capPose);
+    updateObjPanel(objs);
+    if (recorder || document.body.classList.contains("cam") || vcamReady()) composeFrame();
+    vcamSend();
+    if (t - panelT > 100) { panelT = t; updatePanel(res); updateBody(showBody ? pose : { landmarks: [] }); }   // text panel 10x per second is plenty
+    workMs += (performance.now() - t - workMs) * 0.1;
+    fpsN++;
+  }
+  const now = performance.now();
+  if (now - fpsT > 500) {
+    const fps = Math.round(fpsN * 1000 / (now - fpsT));
+    $("fps").textContent = fps + " · " + Math.round(workMs) + " ms" + ($("speed").value === "auto" ? " · level " + (tier + 1) : "");
+    const hf = $("hudFps"); hf.textContent = fps + " FPS · " + Math.round(workMs) + " ms"; hf.className = fps >= 25 ? "good" : fps >= 15 ? "mid" : "bad";
+    fpsT = now; fpsN = 0;
+  }
+  nextFrame(loop);
+}
+// Process every camera picture the moment it arrives (requestVideoFrameCallback),
+// keep running when the window is hidden (needed for the virtual camera).
+let loopTok = 0;
+function nextFrame(f) {
+  const tok = ++loopTok, run = () => { if (tok === loopTok) f(); };
+  if (document.hidden || xrs.session) setTimeout(run, xrs.session ? 4 : 15);
+  else if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(run);
+  else requestAnimationFrame(run);
+}
+document.addEventListener("visibilitychange", () => { if (running) nextFrame(loop); });
+
+// ---------- Virtual camera: only when opened through the Tracker-Kamera app ----------
+// The app (TrackerCam.py) serves this page on 127.0.0.1 and turns the frames it
+// receives into a real Windows camera ("Tracker Kamera") for Discord, Zoom, Meet …
+const vcam = { on: /^(127\.0\.0\.1|localhost)$/.test(location.hostname), worker: null, open: false, pending: false, inFlight: 0, last: 0, lat: 0 };
+// worker: turns pictures into JPEG and sends them to the app, off the main thread,
+// so the tracking itself is not slowed down
+const VCAM_WORKER = `
+let ws = null, cv = null, cx = null, inFlight = 0, sentAt = [];
+const now = () => performance.timeOrigin + performance.now();
+function connect(url) {
+  ws = new WebSocket(url); ws.binaryType = "arraybuffer";
+  ws.onopen = () => postMessage({ t: "open" });
+  ws.onmessage = e => {
+    if (e.data === "a") { inFlight = Math.max(0, inFlight - 1); const s0 = sentAt.shift(); postMessage({ t: "ack", lat: s0 ? now() - s0 : 0, inFlight }); return; }
+    postMessage({ t: "status", data: e.data });
+  };
+  ws.onclose = () => { ws = null; inFlight = 0; sentAt = []; postMessage({ t: "close" }); setTimeout(() => connect(url), 2000); };
+}
+onmessage = async e => {
+  const m = e.data;
+  if (m.t === "connect") return connect(m.url);
+  const b = m.bmp;
+  if (!ws || ws.readyState !== 1) { b.close(); postMessage({ t: "sent", inFlight }); return; }
+  if (!cv || cv.width !== b.width || cv.height !== b.height) { cv = new OffscreenCanvas(b.width, b.height); cx = cv.getContext("2d", { alpha: false }); }
+  if (m.flip) cx.setTransform(-1, 0, 0, 1, b.width, 0); else cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.drawImage(b, 0, 0); b.close();
+  const blob = await cv.convertToBlob({ type: "image/jpeg", quality: 0.82 });
+  const buf = await blob.arrayBuffer();
+  if (ws && ws.readyState === 1) { ws.send(buf); inFlight++; sentAt.push(m.t0); }
+  postMessage({ t: "sent", inFlight });
+};`;
+function vcamStatus(text, cls) { const el = $("vcam"); el.hidden = false; el.textContent = text; el.className = "pill " + (cls || ""); }
+function vcamConnect() {
+  if (!vcam.on) return;
+  vcam.worker = new Worker(URL.createObjectURL(new Blob([VCAM_WORKER], { type: "text/javascript" })));
+  vcam.worker.onmessage = e => {
+    const m = e.data;
+    if (m.t === "open") { vcam.open = true; vcamStatus("Virtual camera: ready", "on"); }
+    else if (m.t === "close") { vcam.open = false; vcam.inFlight = 0; vcam.pending = false; if (vcam.on) vcamStatus("Virtual camera: program disconnected …", "err"); }
+    else if (m.t === "sent") { vcam.pending = false; vcam.inFlight = m.inFlight; }
+    else if (m.t === "ack") {
+      vcam.inFlight = m.inFlight;
+      vcam.lat = vcam.lat ? vcam.lat * 0.9 + m.lat * 0.1 : m.lat;
+    } else if (m.t === "status") {
+      try {
+        const st = JSON.parse(m.data);
+        if (st.status === "ok") vcamStatus("● Virtual camera on", "on");
+        else if (st.status === "error") { vcamStatus("Virtual camera: " + st.msg, "err"); toast("Virtual camera: " + st.msg, true); }
+      } catch {}
+    }
+  };
+  vcam.worker.postMessage({ t: "connect", url: `ws://${location.host}/ws` });
+  setInterval(() => {
+    const ms = vcam.open && vcam.lat ? Math.round(vcam.lat) + " ms" : "";
+    $("lat").textContent = ms || "–";
+    const h = $("hudLat"); h.textContent = ms ? "Camera " + ms : ""; h.className = vcam.lat < 60 ? "good" : vcam.lat < 120 ? "mid" : "bad";
+  }, 500);
+}
+function vcamReady() { return vcam.open; }
+function vcamSend() {
+  if (!vcam.open || vcam.pending || vcam.inFlight >= 2 || !recCanvas.width) return;   // never more than 2 pictures on the way
+  const now = performance.now();
+  if (now - vcam.last < 14) return;
+  vcam.last = now; vcam.pending = true;
+  const t0 = performance.timeOrigin + now;
+  createImageBitmap(recCanvas).then(bmp => vcam.worker.postMessage({ t: "frame", bmp, t0, flip: $("optVcamFlip").checked }, [bmp]), () => { vcam.pending = false; });
+}
+vcamConnect();
+const APP_VERSION = "2.0";
+$("ver").textContent = APP_VERSION;
+// camera check: is the driver there, does Discord/Zoom actually open the camera?
+if (vcam.on) {
+  $("diag").hidden = false;
+  const yes = (el, ok, text) => { el.textContent = text; el.style.color = ok ? "var(--acc)" : "#ff8a8a"; };
+  const diag = async () => {
+    if (document.hidden) return;
+    let d; try { d = await (await fetch("/diag", { cache: "no-store" })).json(); } catch { return; }
+    yes($("d64"), !!d.driver64, d.driver64 ? "✓ " + d.driver64 : "missing");
+    yes($("d32"), !!d.driver32, d.driver32 ? "✓ " + d.driver32 : "missing");
+    yes($("dOpen"), d.inUse, d.inUse ? "✓ yes, picture running" : d.opened ? "was open" : "no");
+    $("dFrames").textContent = d.frames;
+    $("dHint").innerHTML = !d.driver64
+      ? "The driver is missing. Click “Reinstall camera driver” and confirm with “Yes”."
+      : d.inUse ? "All good: an app is showing the tracker picture right now."
+      : "No app is reading the camera yet. In Discord: <b>Settings → Voice &amp; Video → Camera “" + d.driver64 + "”</b> and click “Test Video”. Not in the list? Quit Discord <b>completely</b> (also bottom right in the taskbar tray) and start it again.";
+  };
+  diag(); setInterval(diag, 1500);
+  $("reinstall").addEventListener("click", async () => {
+    toast("Windows will ask for administrator rights – please click “Yes”.");
+    const r = await fetch("/reinstall", { method: "POST" }).catch(() => null);
+    if (r && r.ok) toast("Driver reinstalled. Now quit Discord completely and start it again.");
+    else toast("Reinstalling didn’t work" + (r ? " (" + await r.text() + ")" : ""), true);
+    diag();
+  });
+}
+if (vcam.on) {
+  $("vcamDel").hidden = false;
+  $("vcamHelp").innerHTML = "Running through the program: in Discord, Zoom, Teams etc. pick the camera <b>“Tracker Kamera”</b>.";
+  $("vcamDel").addEventListener("click", async () => {
+    if (!confirm("Remove the camera “Tracker Kamera” from this PC?\nThe program closes afterwards.")) return;
+    const r = await fetch("/uninstall", { method: "POST" }).catch(() => null);
+    if (r && r.ok) { vcam.on = false; document.body.innerHTML = "<p style='padding:40px;font:600 18px Inter,sans-serif'>The camera was removed. You can close this window and delete TrackerKamera.exe.</p>"; }
+    else alertNote("Removing didn’t work.");
+  });
+}
+// opened by the app: start the camera right away
+if (vcam.on && new URLSearchParams(location.search).has("app")) addEventListener("load", () => setTimeout(() => $("start").click(), 300));
+
+function draw(res, pose, faces, objs = []) {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  if (brb.a >= 0.999) { drawBrb(W, H); drawBrbHint(W, H); return; }   // fully black: nothing else to draw
+  const bg = bgMode();
+  if (bg !== "video") { ctx.fillStyle = bg === "green" ? "#00ff00" : "#050d09"; ctx.fillRect(0, 0, W, H); if (bg === "dark") drawGrid(W, H); }
+  const hands = res.landmarks || [];
+  const lw = Math.max(2, W / 320);
+  if ($("optPixel").checked) faces.forEach(f => pixelate(f, W, H));
+  if ($("optBox").checked) (pose.landmarks || []).forEach((lm, i) => bodyBox(lm, i, W, H, lw));
+  if ($("optSkel").checked) (pose.landmarks || []).forEach(lm => drawBody(lm, W, H, lw));
+  faces.forEach(f => faceBox(f, W, lw));   // box and/or emotion tag, each with its own switch
+  objs.forEach(o => drawObject(o, W, lw));
+
+  // Trails: update + fade out slots with no hand
+  for (let s = 0; s < 6; s++) {
+    const lm = hands[res.hands.findIndex(h => h.slot === s)];
+    for (const t of TIPS) {
+      const tr = trails[s][t] ||= [];
+      if (lm) tr.push({ x: lm[t].x * W, y: lm[t].y * H });
+      else tr.shift();
+      while (tr.length > TRAIL_LEN) tr.shift();
+    }
+  }
+  if ($("optTrail").checked) {
+    for (let s = 0; s < 6; s++) TIPS.forEach((t, fi) => {
+      const tr = trails[s][t]; if (!tr || tr.length < 2) return;
+      for (let i = 1; i < tr.length; i++) {
+        ctx.strokeStyle = FINGERS[fi].color;
+        ctx.globalAlpha = i / tr.length;
+        ctx.lineWidth = lw * (0.4 + i / tr.length);
+        ctx.beginPath(); ctx.moveTo(tr[i - 1].x, tr[i - 1].y); ctx.lineTo(tr[i].x, tr[i].y); ctx.stroke();
+      }
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  hands.forEach((lm, h) => {
+    const P = lm.map(p => ({ x: p.x * W, y: p.y * H, z: p.z }));
+    // size of the hand on screen (wrist -> middle knuckle): everything scales with it
+    const hs = Math.hypot(P[0].x - P[9].x, P[0].y - P[9].y);
+    const lw = Math.min(Math.max(hs * 0.035, 1), W / 160);
+
+    if ($("optBox").checked) {
+      const xs = P.map(p => p.x), ys = P.map(p => p.y), pad = hs * 0.25;
+      const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, x1 = Math.max(...xs) + pad, y1 = Math.max(...ys) + pad;
+      ctx.strokeStyle = "rgba(0,224,138,.8)"; ctx.lineWidth = lw * 0.7; ctx.setLineDash([lw * 4, lw * 3]);
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.setLineDash([]);
+      // label (canvas is mirrored, so flip text back)
+      const label = handLabel(res, h);
+      ctx.save(); if (MIRROR) ctx.scale(-1, 1);
+      ctx.font = `600 ${Math.round(Math.min(Math.max(hs * 0.22, 11), W / 50))}px Inter, sans-serif`; ctx.fillStyle = "#00e08a";
+      ctx.fillText(label, MIRROR ? -x1 : x0, y0 - lw * 2); ctx.restore();
+    }
+
+    if ($("optSkel").checked) {
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      // palm
+      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = lw * 1.4;
+      for (const [a, b] of PALM) line(P[a], P[b]);
+      // fingers, line width grows when closer to camera
+      for (const f of FINGERS) {
+        ctx.strokeStyle = f.color;
+        for (let i = 1; i < f.pts.length; i++) {
+          const a = P[f.pts[i - 1]], b = P[f.pts[i]];
+          ctx.lineWidth = lw * 1.6;
+          line(a, b);
+        }
+      }
+      // joints
+      if ($("optJoints").checked) P.forEach((p, i) => {
+        const r = lw * (TIPS.includes(i) ? 2.6 : 1.8) * (1 + Math.max(-0.3, Math.min(0.3, -p.z * 3)));  // nearer joints a bit bigger
+        ctx.fillStyle = "#07130d"; ctx.beginPath(); ctx.arc(p.x, p.y, r + lw * 0.6, 0, 7); ctx.fill();
+        ctx.fillStyle = TIPS.includes(i) ? "#fff" : "#00e08a";
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+      });
+      // pinch line thumb <-> index
+      const d = dist(lm[4], lm[8]) / dist(lm[0], lm[9]);
+      ctx.strokeStyle = d < 0.35 ? "#ff4d4d" : "rgba(255,255,255,.35)";
+      ctx.lineWidth = lw; ctx.setLineDash([lw * 2, lw * 2]); line(P[4], P[8]); ctx.setLineDash([]);
+    }
+
+    if ($("optIds").checked) {
+      ctx.save(); if (MIRROR) ctx.scale(-1, 1);
+      ctx.font = `600 ${Math.round(W / 80)}px Inter, sans-serif`; ctx.fillStyle = "#fff";
+      P.forEach((p, i) => ctx.fillText(i, (MIRROR ? -p.x : p.x) + lw * 3, p.y - lw * 3));
+      ctx.restore();
+    }
+  });
+  if (brb.a > 0.001) drawBrb(W, H);
+  drawBrbHint(W, H);
+}
+
+// ---------- Mixed Reality (Meta Quest): everything over the real room ----------
+// The headset camera is the camera. The picture with all lines/boxes is shown as a
+// see-through layer exactly where the camera looked (head pose when the picture was
+// taken -> stays in place when you turn your head). Your own hands come from the
+// Quest's hand tracking (exact), the camera's lines on them are hidden.
+const XR_CAL = ["xrFov", "xrYaw", "xrPitch", "xrLat"];
+const xrVal = id => +$(id).value;
+function xrShowCal() { $("vXrFov").textContent = xrVal("xrFov").toFixed(1); $("vXrYaw").textContent = xrVal("xrYaw").toFixed(1); $("vXrPitch").textContent = xrVal("xrPitch").toFixed(1); $("vXrLat").textContent = Math.round(xrVal("xrLat")); }
+XR_CAL.forEach(id => $(id).addEventListener("input", xrShowCal));
+xrShowCal();
+const IS_HEADSET = /OculusBrowser|Quest|Pico/i.test(navigator.userAgent);
+// headset: lighter defaults the first time (the Quest is slower than a PC; its camera does 30 FPS)
+try {
+  if (IS_HEADSET && localStorage.getItem("set:model") === null) $("model").value = "lite";
+  if (IS_HEADSET && localStorage.getItem("set:camFps") === null) $("camFps").value = "30";
+  if (IS_HEADSET && localStorage.getItem("set:objModel") === null) $("objModel").value = "efficientdet_lite0";
+} catch {}
+(async () => {
+  const ok = navigator.xr && await navigator.xr.isSessionSupported("immersive-ar").catch(() => false);
+  if (!ok) return;
+  $("xrbtn").hidden = false; $("xrCard").hidden = false;
+})();
+$("xrbtn").addEventListener("click", async () => {
+  if (xrs.session) { xrs.session.end(); return; }
+  try { await xrStart(await navigator.xr.requestSession("immersive-ar", { optionalFeatures: ["hand-tracking", "local-floor"] })); }
+  catch (err) { alertNote("Mixed Reality could not start: " + err.message); }
+});
+
+function xrHeadAt(t) {
+  let best = null;
+  for (const h of xrs.hist) { if (h.t <= t) best = h; else { if (!best) best = h; break; } }
+  return best ? best.m : null;
+}
+function xrCapture() { return xrs.session ? xrHeadAt(performance.now() - xrVal("xrLat")) : null; }
+function xrDrawn(pose) { xrs.ovPose = pose; xrs.ver++; }
+
+// 4x4 helpers (column-major)
+const m4mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let v = 0; for (let k = 0; k < 4; k++) v += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = v; } return o; };
+const m4rotY = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); };
+const m4rotX = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); };
+const m4trs = (x, y, z, sx, sy) => new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+// where the camera looked: head pose turned by the line-up angles
+const xrCamFrame = head => m4mul(head, m4mul(m4rotY(-xrVal("xrYaw") * Math.PI / 180), m4rotX(xrVal("xrPitch") * Math.PI / 180)));
+// a point in the room -> position in the camera picture (0..1), or null if behind
+function xrToImage(p, head) {
+  const M = xrCamFrame(head), dx = p.x - M[12], dy = p.y - M[13], dz = p.z - M[14];
+  const x = M[0] * dx + M[1] * dy + M[2] * dz, y = M[4] * dx + M[5] * dy + M[6] * dz, z = M[8] * dx + M[9] * dy + M[10] * dz;
+  if (z > -0.05) return null;
+  const tx = Math.tan(xrVal("xrFov") * Math.PI / 360), ty = tx * canvas.height / canvas.width;
+  return { x: 0.5 + (x / -z) / (2 * tx), y: 0.5 - (y / -z) / (2 * ty) };
+}
+// the camera's lines on your own hands are hidden (Quest hand tracking draws them exactly)
+let xrHandPts = [];
+function xrHideOwnHands(res, head) {
+  if (!xrs.session || !head || !$("optXrHands").checked || !xrHandPts.length) return res;
+  const W = canvas.width, H = canvas.height;
+  const own = xrHandPts.map(p => xrToImage(p, head)).filter(Boolean);
+  if (!own.length) return res;
+  const keep = res.landmarks.map(lm => {
+    const size = Math.hypot((lm[0].x - lm[9].x) * W, (lm[0].y - lm[9].y) * H);
+    return !own.some(o => Math.hypot((o.x - lm[9].x) * W, (o.y - lm[9].y) * H) < Math.max(size * 2, W * 0.06));
+  });
+  return { ...res, landmarks: res.landmarks.filter((_, i) => keep[i]), hands: (res.hands || []).filter((_, i) => keep[i]) };
+}
+
+const XR_VS = `attribute vec3 p; attribute vec2 uv; uniform mat4 P, V, M; varying vec2 vu; void main(){ vu = uv; gl_Position = P * V * M * vec4(p, 1.0); }`;
+const XR_FS = `precision mediump float; varying vec2 vu; uniform sampler2D T; void main(){ gl_FragColor = texture2D(T, vu); }`;
+const XR_LVS = `attribute vec3 p; attribute vec3 col; uniform mat4 P, V; varying vec3 vc; void main(){ vc = col; gl_Position = P * V * vec4(p, 1.0); }`;
+const XR_LFS = `precision mediump float; varying vec3 vc; void main(){ gl_FragColor = vec4(vc, 1.0); }`;
+function xrProg(gl, vs, fs) {
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+async function xrStart(session) {
+  xrs.session = session;
+  $("xrbtn").textContent = "Leave Mixed Reality";
+  xrs.wasMirror = MIRROR; if (MIRROR) setMirror(false);      // the room is not mirrored
+  if (!xrs.gl) {
+    const cv = document.createElement("canvas");
+    const gl = xrs.gl = cv.getContext("webgl", { xrCompatible: true, alpha: true, antialias: true, premultipliedAlpha: true });
+    xrs.prog = xrProg(gl, XR_VS, XR_FS); xrs.lprog = xrProg(gl, XR_LVS, XR_LFS);
+    xrs.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, xrs.quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 0, 1, 1, -1, 0, 1, 1, -1, 1, 0, 0, 0, 1, 1, 0, 1, 0]), gl.STATIC_DRAW);
+    xrs.lines = gl.createBuffer();
+    xrs.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, xrs.tex);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  await xrs.gl.makeXRCompatible?.();
+  session.updateRenderState({ baseLayer: new XRWebGLLayer(session, xrs.gl) });
+  xrs.ref = await session.requestReferenceSpace("local").catch(() => session.requestReferenceSpace("viewer"));
+  xrs.hist = []; xrs.texVer = -1; xrs.ovPose = null;
+  session.addEventListener("end", () => {
+    xrs.session = null; xrHandPts = [];
+    $("xrbtn").textContent = "Mixed Reality";
+    if (xrs.wasMirror) setMirror(true);
+    if (running) nextFrame(loop);
+  });
+  session.requestAnimationFrame(xrFrame);
+  if (running) nextFrame(loop);
+}
+
+const XR_CHAINS = ["thumb", "index-finger", "middle-finger", "ring-finger", "pinky-finger"].map(f =>
+  f === "thumb" ? ["wrist", "thumb-metacarpal", "thumb-phalanx-proximal", "thumb-phalanx-distal", "thumb-tip"]
+                : ["wrist", f + "-metacarpal", f + "-phalanx-proximal", f + "-phalanx-intermediate", f + "-phalanx-distal", f + "-tip"]);
+const XR_COLS = FINGERS.map(f => [1, 3, 5].map(i => parseInt(f.color.slice(i, i + 2), 16) / 255));
+
+function xrFrame(t, frame) {
+  const s = frame.session; s.requestAnimationFrame(xrFrame);
+  const gl = xrs.gl, layer = s.renderState.baseLayer, vp = frame.getViewerPose(xrs.ref);
+  if (!vp) return;
+  const now = performance.now();
+  xrs.hist.push({ t: now, m: new Float32Array(vp.transform.matrix) });
+  while (xrs.hist.length && xrs.hist[0].t < now - 1000) xrs.hist.shift();
+  xrControllers(s, now);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
+
+  // the tracker picture (all lines / boxes / labels), where the camera looked
+  const head = xrs.ovPose || xrHeadAt(now - xrVal("xrLat"));
+  let model = null;
+  if (head && running && canvas.width) {
+    if (xrs.texVer !== xrs.ver || now < xrs.msgUntil + 100) {
+      let src = canvas;
+      if (now < xrs.msgUntil) {             // line-up values / messages on top
+        xrs.msgCv ||= document.createElement("canvas");
+        const m = xrs.msgCv, mc = m.getContext("2d"); m.width = canvas.width; m.height = canvas.height;
+        mc.drawImage(canvas, 0, 0);
+        mc.font = `700 ${Math.round(m.width / 32)}px Inter, system-ui, sans-serif`; mc.textAlign = "center"; mc.textBaseline = "middle";
+        mc.fillStyle = "rgba(0,0,0,.65)"; mc.fillRect(m.width * 0.2, m.height * 0.44, m.width * 0.6, m.height * 0.12);
+        mc.fillStyle = "#fff"; mc.fillText(xrs.msg, m.width / 2, m.height / 2); src = m;
+      }
+      gl.bindTexture(gl.TEXTURE_2D, xrs.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); xrs.texVer = xrs.ver;
+    }
+    const D = 3, hw = D * Math.tan(xrVal("xrFov") * Math.PI / 360), hh = hw * canvas.height / canvas.width;
+    model = m4mul(xrCamFrame(head), m4trs(0, 0, -D, hw, hh));
+  }
+  // your own hands (Quest hand tracking): thin colored bones, fingers like on the PC
+  const tri = [], pts = [];
+  if ($("optXrHands").checked && $("optHands").checked) for (const src of s.inputSources) {
+    if (!src.hand) continue;
+    XR_CHAINS.forEach((chain, fi) => {
+      let prev = null;
+      for (const name of chain) {
+        const j = src.hand.get(name), jp = j && frame.getJointPose(j, xrs.ref);
+        if (!jp) { prev = null; continue; }
+        const p = jp.transform.position;
+        if (name === "middle-finger-metacarpal") pts.push({ x: p.x, y: p.y, z: p.z });
+        if (prev) xrBone(tri, prev, p, XR_COLS[fi], vp.transform.position);
+        prev = p;
+      }
+    });
+  }
+  xrHandPts = pts;
+  for (const view of vp.views) {
+    const v = layer.getViewport(view); gl.viewport(v.x, v.y, v.width, v.height);
+    if (model) {
+      gl.useProgram(xrs.prog);
+      gl.uniformMatrix4fv(gl.getUniformLocation(xrs.prog, "P"), false, view.projectionMatrix);
+      gl.uniformMatrix4fv(gl.getUniformLocation(xrs.prog, "V"), false, view.transform.inverse.matrix);
+      gl.uniformMatrix4fv(gl.getUniformLocation(xrs.prog, "M"), false, model);
+      gl.bindBuffer(gl.ARRAY_BUFFER, xrs.quad);
+      const ap = gl.getAttribLocation(xrs.prog, "p"), au = gl.getAttribLocation(xrs.prog, "uv");
+      gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(au); gl.vertexAttribPointer(au, 2, gl.FLOAT, false, 20, 12);
+      gl.bindTexture(gl.TEXTURE_2D, xrs.tex);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.disableVertexAttribArray(au);
+    }
+    if (tri.length) {
+      gl.useProgram(xrs.lprog);
+      gl.uniformMatrix4fv(gl.getUniformLocation(xrs.lprog, "P"), false, view.projectionMatrix);
+      gl.uniformMatrix4fv(gl.getUniformLocation(xrs.lprog, "V"), false, view.transform.inverse.matrix);
+      gl.bindBuffer(gl.ARRAY_BUFFER, xrs.lines); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(tri), gl.STREAM_DRAW);
+      const ap = gl.getAttribLocation(xrs.lprog, "p"), ac = gl.getAttribLocation(xrs.lprog, "col");
+      gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(ac); gl.vertexAttribPointer(ac, 3, gl.FLOAT, false, 24, 12);
+      gl.drawArrays(gl.TRIANGLES, 0, tri.length / 6);
+      gl.disableVertexAttribArray(ac);
+    }
+  }
+  xrs.dbg = { frames: (xrs.dbg?.frames || 0) + 1, quad: !!model, verts: tri.length / 6 };
+}
+function xrBone(out, a, b, col, eye) {
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+  const ex = (a.x + b.x) / 2 - eye.x, ey = (a.y + b.y) / 2 - eye.y, ez = (a.z + b.z) / 2 - eye.z;
+  let sx = dy * ez - dz * ey, sy = dz * ex - dx * ez, sz = dx * ey - dy * ex;
+  const l = Math.hypot(sx, sy, sz) || 1, w = 0.0035; sx *= w / l; sy *= w / l; sz *= w / l;
+  const A1 = [a.x - sx, a.y - sy, a.z - sz], A2 = [a.x + sx, a.y + sy, a.z + sz], B1 = [b.x - sx, b.y - sy, b.z - sz], B2 = [b.x + sx, b.y + sy, b.z + sz];
+  for (const p of [A1, A2, B1, A2, B2, B1]) out.push(p[0], p[1], p[2], col[0], col[1], col[2]);
+}
+// controllers: sticks line the picture up, A = record, B = leave
+function xrControllers(s, now) {
+  let changed = false;
+  const nudge = (id, d) => { const el = $(id); el.value = Math.min(+el.max, Math.max(+el.min, +el.value + d)); changed = true; };
+  for (const src of s.inputSources) {
+    const gp = src.gamepad; if (!gp || src.hand) continue;
+    const dz = v => Math.abs(v) > 0.25 ? v : 0, ax = dz(gp.axes[2] || 0), ay = dz(gp.axes[3] || 0);
+    const press = i => { const k = src.handedness + i, p = !!gp.buttons[i]?.pressed, was = xrs.lastBtn[k]; xrs.lastBtn[k] = p; return p && !was; };
+    if (src.handedness === "left") { if (ax) nudge("xrYaw", ax * 0.04); if (ay) nudge("xrPitch", -ay * 0.04); }
+    if (src.handedness === "right") {
+      if (ay) nudge("xrFov", -ay * 0.08); if (ax) nudge("xrLat", ax * 1.5);
+      if (press(4)) { $("rec").click(); xrs.msg = recorder ? "● Recording" : "Recording saved"; xrs.msgUntil = now + 1500; }
+      if (press(5)) { s.end(); return; }
+    }
+  }
+  if (changed) {
+    xrShowCal(); XR_CAL.forEach(id => $(id).dispatchEvent(new Event("change")));      // saved
+    xrs.msg = `size ${xrVal("xrFov").toFixed(1)}° · ←→ ${xrVal("xrYaw").toFixed(1)}° · ↑↓ ${xrVal("xrPitch").toFixed(1)}° · delay ${Math.round(xrVal("xrLat"))} ms`;
+    xrs.msgUntil = now + 2000;
+  }
+}
+
+// ---------- "Be right back": two fists stacked on top of each other ----------
+const brb = { on: false, a: 0, hold: 0, latched: false, gone: 0, last: performance.now(), hint: null };
+
+function stackedFists(res) {
+  const L = res.landmarks || [];
+  if (L.length < 2) return null;
+  const fist = lm => { const e = extended(lm); return !e[1] && !e[2] && !e[3] && !e[4]; };
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const A = L[i], B = L[j];
+    if (!fist(A) || !fist(B)) continue;
+    const ids = [0, 5, 9, 13, 17], c = lm => ({ x: ids.reduce((a, k) => a + lm[k].x, 0) / 5, y: ids.reduce((a, k) => a + lm[k].y, 0) / 5 });
+    const ca = c(A), cb = c(B);
+    const W = canvas.width, H = canvas.height;
+    const size = (Math.hypot((A[0].x - A[9].x) * W, (A[0].y - A[9].y) * H) + Math.hypot((B[0].x - B[9].x) * W, (B[0].y - B[9].y) * H)) / 2 || 1;
+    const dx = Math.abs(ca.x - cb.x) * W / size, dy = Math.abs(ca.y - cb.y) * H / size;
+    // one fist on top of the other: close sideways, stacked up/down
+    if (dx < 1.1 && dy > 0.35 && dy < 2.2) return { x: (ca.x + cb.x) / 2, y: (ca.y + cb.y) / 2 };
+  }
+  return null;
+}
+
+function updateBrb(res, t) {
+  const dt = Math.min((t - brb.last) / 1000, 0.1); brb.last = t;
+  brb.hint = null;
+  if ($("optBrb").checked && $("optHands").checked) {
+    const hit = stackedFists(res);
+    if (hit && !brb.latched) {
+      brb.hold += dt;
+      brb.hint = { ...hit, k: Math.min(1, brb.hold / 0.6) };
+      if (brb.hold >= 0.6) { brb.on = !brb.on; brb.hold = 0; brb.latched = true; brb.gone = 0; }
+    } else {
+      brb.hold = Math.max(0, brb.hold - dt * 2);
+      // the fists have to come apart before the gesture can switch again
+      if (!hit) { brb.gone += dt; if (brb.gone > 0.3) brb.latched = false; } else brb.gone = 0;
+    }
+  }
+  brb.a += ((brb.on ? 1 : 0) - brb.a) * Math.min(1, dt * 6);
+  if (Math.abs(brb.a - (brb.on ? 1 : 0)) < 0.002) brb.a = brb.on ? 1 : 0;
+}
+
+function drawBrb(W, H) {
+  ctx.save();
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = brb.a;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  if (MIRROR) { ctx.translate(W, 0); ctx.scale(-1, 1); }      // keep the text readable
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+  ctx.font = `700 ${Math.round(H / 9)}px "Space Grotesk", Inter, sans-serif`;
+  ctx.fillText("Be right back", W / 2, H / 2);
+  ctx.restore();
+}
+
+// filling ring between the fists while you hold the gesture
+function drawBrbHint(W, H) {
+  const h = brb.hint; if (!h) return;
+  const x = h.x * W, y = h.y * H, r = Math.max(18, W / 35);
+  ctx.save();
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+  ctx.lineWidth = Math.max(3, r * 0.16); ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + h.k * Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- Objects: detect, keep track, label ----------
+const OBJ_NAMES = { tv: "TV / monitor", "cell phone": "Phone", "hair drier": "Hair dryer", "sports ball": "Ball" };
+const objName = n => OBJ_NAMES[n] || n.charAt(0).toUpperCase() + n.slice(1);
+let objTracks = [], objNextId = 1;
+const objHue = name => { let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+const objColor = name => `hsl(${objHue(name)},90%,60%)`;
+const objInk = name => { const h = objHue(name); return h > 200 && h < 300 ? "#fff" : "#000"; };   // readable text on the tag
+const iou = (a, b) => {
+  const ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  const i = ix * iy; return i / (a.w * a.h + b.w * b.h - i || 1);
+};
+
+// full picture + (every other frame) a zoomed look around each hand, so small
+// things you hold get found too. Same object found twice -> keep the surer one.
+// match new detections to existing boxes (same type + overlap), smooth them,
+// keep a lost box a few frames so it doesn't blink
+function trackObjects(dets) {
+  if (!dets) { glideObjects(); return objTracks.filter(t => t.seen >= 2 || t.score > 0.6); }   // no new result this frame
+  const min = +$("objMin").value, withPerson = $("optObjPerson").checked;
+  const found = [];
+  for (const d of dets) {
+    const c = d.categories?.[0]; if (!c || c.score < min) continue;
+    const name = c.categoryName || c.displayName || "?";
+    if (name === "person" && !withPerson) continue;
+    const b = d.boundingBox;
+    found.push({ name, score: c.score, box: { x: b.originX, y: b.originY, w: b.width, h: b.height } });
+  }
+  const used = new Set(), next = [];
+  for (const f of found.sort((a, b) => b.score - a.score)) {
+    let best = null, bi = 0.25;
+    for (const t of objTracks) { if (used.has(t) || t.name !== f.name) continue; const v = iou(t.box, f.box); if (v > bi) { bi = v; best = t; } }
+    if (best) {
+      used.add(best);
+      // big jump (fast move): follow at once, otherwise glide there over the next frames
+      const jump = Math.hypot(f.box.x - best.target.x, f.box.y - best.target.y) > Math.max(best.box.w, best.box.h) * 0.5;
+      best.target = { ...f.box }; if (jump) best.box = { ...f.box };
+      best.score = best.score * 0.6 + f.score * 0.4; best.miss = 0; best.seen++;
+      next.push(best);
+    } else next.push({ ...f, target: { ...f.box }, id: objNextId++, miss: 0, seen: 1 });
+  }
+  // a zoom run only looks near the hands: boxes it can't see are not "missed"
+  for (const t of objTracks) if (!used.has(t)) { if (dets.zoom) next.push(t); else if (t.miss < 4) next.push({ ...t, miss: t.miss + 1 }); }
+  objTracks = next;
+  glideObjects();
+  return objTracks.filter(t => t.seen >= 2 || t.score > 0.6);      // one-frame flukes are not shown
+}
+
+function glideObjects() {
+  for (const t of objTracks) for (const k of ["x", "y", "w", "h"]) t.box[k] += (t.target[k] - t.box[k]) * 0.35;
+}
+
+function drawObject(o, W, lw) {
+  const { x, y, w, h } = o.box, col = objColor(o.name), fade = o.miss ? 0.5 : 1;
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.strokeStyle = col; ctx.lineWidth = lw * 1.1; ctx.strokeRect(x, y, w, h);
+  // corner brackets
+  const c = Math.min(w, h) * 0.18; ctx.lineWidth = lw * 2.4;
+  ctx.beginPath();
+  ctx.moveTo(x, y + c); ctx.lineTo(x, y); ctx.lineTo(x + c, y);
+  ctx.moveTo(x + w - c, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + c);
+  ctx.moveTo(x + w, y + h - c); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - c, y + h);
+  ctx.moveTo(x + c, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - c);
+  ctx.stroke();
+  // label tag
+  const label = `${objName(o.name)} ${Math.round(o.score * 100)}% · #${o.id}`;
+  const fs = Math.round(Math.max(12, W / 70));
+  ctx.font = `600 ${fs}px Inter, sans-serif`;
+  const tw = ctx.measureText(label).width + fs * 0.8, th = fs * 1.5;
+  const ty = y - th < 0 ? y : y - th;
+  if (MIRROR) ctx.scale(-1, 1);
+  const tx = MIRROR ? -(x + w) : x;          // tag sits on the left edge as you see it
+  ctx.fillStyle = col; ctx.fillRect(tx, ty, tw, th);
+  ctx.fillStyle = objInk(o.name); ctx.textBaseline = "middle"; ctx.fillText(label, tx + fs * 0.4, ty + th / 2);
+  ctx.restore();
+}
+
+let objPanelT = 0;
+function updateObjPanel(objs) {
+  const now = performance.now(); if (now - objPanelT < 300) return; objPanelT = now;
+  const shown = objs.filter(o => !o.miss);
+  $("ocount").textContent = shown.length;
+  const counts = {};
+  for (const o of shown) counts[objName(o.name)] = (counts[objName(o.name)] || 0) + 1;
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const list = $("olist"); list.textContent = "";
+  for (const [name, n] of rows.length ? rows : [["–", ""]]) {
+    const r = document.createElement("div"); r.className = "row";
+    const a = document.createElement("span"); a.textContent = name;
+    const b = document.createElement("b"); b.textContent = n ? "×" + n : "";
+    r.append(a, b); list.append(r);
+  }
+}
+
+// ---------- Face hiding ----------
+// 1) Face mesh (478 points): exact face outline -> only the face itself is pixelated.
+// 2) Fallback when you're too far away / turned away: a tight oval from the body
+//    model's eyes, ears and mouth.
+// Shapes are held briefly after being lost, so the face never flashes up.
+let faceDet = null, heldFaces = [];
+const HOLD_FRAMES = 8;
+const OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const pixCanvas = document.createElement("canvas"), pctx = pixCanvas.getContext("2d");
+
+let faceSmooth = [];
+function smoothFace(pts, c) {
+  const size = Math.hypot(pts[0].x - pts[18].x, pts[0].y - pts[18].y);
+  let prev = faceSmooth.find(f => Math.hypot(f.c.x - c.x, f.c.y - c.y) < size * 0.5);
+  const now = performance.now();
+  if (prev && $("optSmooth").checked) {
+    const fast = Math.hypot(prev.c.x - c.x, prev.c.y - c.y) > size * 0.08;   // moving: follow quickly
+    const a = fast ? 1 : 0.6;
+    pts = pts.map((p, i) => ({ x: prev.pts[i].x + (p.x - prev.pts[i].x) * a, y: prev.pts[i].y + (p.y - prev.pts[i].y) * a }));
+  }
+  if (prev) Object.assign(prev, { pts, c, seen: now }); else faceSmooth.push({ pts, c, seen: now });
+  faceSmooth = faceSmooth.filter(f => now - f.seen < 500);
+  return pts;
+}
+
+function findFaces(bodies, t) {
+  const W = canvas.width, H = canvas.height, found = [];
+  if (faceDet) {
+    const r = faceDet.detectForVideo(mlSrc, t);
+    (r.faceLandmarks || []).forEach((lm, i) => {
+      let pts = OVAL.map(k => ({ x: lm[k].x * W, y: lm[k].y * H }));
+      const c = { x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length };
+      pts = pts.map(p => ({ x: c.x + (p.x - c.x) * 1.12, y: c.y + (p.y - c.y) * 1.12 }));   // small safety margin
+      pts = smoothFace(pts, c);
+      const f = { pts, ...bounds(pts), c };
+      const bs = r.faceBlendshapes?.[i]?.categories;
+      if (bs) f.emo = smoothEmotion(c, emotionScores(bs), Math.hypot(f.w, f.h));
+      found.push(f);
+    });
+  }
+  for (const lm of bodies) {
+    const P = i => ({ x: lm[i].x * W, y: lm[i].y * H });
+    const eyeL = P(2), eyeR = P(5), earL = P(7), earR = P(8), mouth = mid(P(9), P(10)), nose = P(0);
+    const eyes = mid(eyeL, eyeR);
+    const w = Math.max(d(earL, earR) * 1.1, d(eyeL, eyeR) * 2.6, Math.abs(lm[11].x - lm[12].x) * W * 0.35);
+    const h = Math.max(w * 1.3, d(eyes, mouth) * 3.4);
+    const cx = (nose.x + (earL.x + earR.x) / 2) / 2, cy = eyes.y + (mouth.y - eyes.y) * 0.35;
+    const pts = [];
+    for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; pts.push({ x: cx + Math.cos(a) * w / 2, y: cy + Math.sin(a) * h / 2 }); }
+    const f = { pts, ...bounds(pts) };
+    if (!found.some(g => overlap(g, f))) found.push(f);
+  }
+  const next = found.map(f => ({ ...f, age: 0 }));
+  for (const h of heldFaces) if (h.age < HOLD_FRAMES && !found.some(f => overlap(f, h))) next.push({ ...h, age: h.age + 1 });
+  heldFaces = next;
+  return next;
+}
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function bounds(pts) {
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const x = Math.min(...xs), y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+}
+function overlap(a, b) {
+  const ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+  const iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  return ix * iy > 0.2 * Math.min(a.w * a.h, b.w * b.h);
+}
+function clip(f, W, H) {
+  const x = Math.max(0, f.x), y = Math.max(0, f.y);
+  return { x, y, w: Math.min(W, f.x + f.w) - x, h: Math.min(H, f.y + f.h) - y };
+}
+function pixelate(f, W, H) {
+  if (bgMode() !== "video") return;                 // no camera image shown: nothing to hide
+  const style = $("hideStyle").value;
+  if (style === "box" || style === "oval") {
+    ctx.save(); ctx.fillStyle = "#000"; ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    if (style === "box") {
+      const m = 0.1, x = f.x - f.w * m, y = f.y - f.h * m, w = f.w * (1 + 2 * m), h = f.h * (1 + 2 * m);   // a bit bigger: nothing peeks out
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, Math.min(w, h) * 0.06) : ctx.rect(x, y, w, h); ctx.fill();
+    } else {
+      ctx.beginPath(); f.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = Math.max(4, f.w * 0.06); ctx.strokeStyle = "#000"; ctx.lineJoin = "round"; ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
+  const c = clip(f, W, H); if (c.w < 4 || c.h < 4) return;
+  const blocks = 10;                                // ~10 big pixels across the face
+  pixCanvas.width = blocks; pixCanvas.height = Math.max(1, Math.round(blocks * c.h / c.w));
+  pctx.drawImage(video, c.x, c.y, c.w, c.h, 0, 0, pixCanvas.width, pixCanvas.height);
+  ctx.save();
+  ctx.beginPath(); f.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+  ctx.clip();                                       // only inside the face outline
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(pixCanvas, 0, 0, pixCanvas.width, pixCanvas.height, c.x, c.y, c.w, c.h);
+  ctx.restore();
+}
+function faceBox(f, W, lw) {
+  const c = clip(f, W, canvas.height); if (c.w < 4 || c.h < 4) return;
+  const showBox = $("optFaceBox").checked, emo = $("optEmotion").checked && f.emo && !f.age ? topEmotion(f.emo) : null;
+  if (!showBox && !emo) return;
+  const col = emo ? EMO[emo.key].color : "#ff4d4d";
+  if (showBox) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.strokeRect(c.x, c.y, c.w, c.h); }
+  // tag above the box: emotion (or just "Gesicht")
+  const fs = Math.round(Math.max(13, Math.min(W / 45, c.w * 0.16)));
+  const label = emo ? `${EMO[emo.key].name} ${Math.round(emo.p * 100)}%` : "Face";
+  ctx.save();
+  ctx.font = `700 ${fs}px Inter, sans-serif`;
+  const tw = ctx.measureText(label).width + fs * 0.9, th = fs * 1.55;
+  const ty = Math.max(0, c.y - th - lw);
+  if (MIRROR) ctx.scale(-1, 1);
+  const mid = c.x + c.w / 2, tx = (MIRROR ? -mid : mid) - tw / 2;   // centred above the face
+  if (emo) {
+    ctx.fillStyle = col; ctx.fillRect(tx, ty, tw, th);
+    ctx.fillStyle = "#000"; ctx.textBaseline = "middle"; ctx.fillText(label, tx + fs * 0.45, ty + th / 2);
+    // confidence bar under the text
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(tx, ty + th - 3, tw * emo.p, 3);
+  } else {
+    ctx.fillStyle = col; ctx.textBaseline = "bottom"; ctx.fillText(label, tx + fs * 0.45, c.y - lw * 2);
+  }
+  ctx.restore();
+}
+
+// ---------- Emotions from the face model's 52 muscle values ----------
+const EMO = {
+  happy:     { name: "Happy",  color: "#ffd84d" },
+  surprised: { name: "Surprised", color: "#36c6ff" },
+  sad:       { name: "Sad",    color: "#7aa2ff" },
+  angry:     { name: "Angry",     color: "#ff4d4d" },
+  disgust:   { name: "Disgusted",  color: "#8bd450" },
+  neutral:   { name: "Neutral",    color: "#d9d9d9" },
+};
+function emotionScores(cats) {
+  const b = {}; for (const c of cats) b[c.categoryName] = c.score;
+  const g = k => b[k] || 0, two = k => (g(k + "Left") + g(k + "Right")) / 2;
+  const smile = two("mouthSmile"), frown = two("mouthFrown"), browDown = two("browDown"), wide = two("eyeWide");
+  const sneer = two("noseSneer"), squint = two("eyeSquint"), upper = two("mouthUpperUp"), press = two("mouthPress");
+  const innerUp = g("browInnerUp"), jaw = g("jawOpen"), outerUp = two("browOuterUp");
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const s = {
+    happy:     clamp(smile * 1.3 + two("cheekSquint") * 0.3),
+    surprised: clamp(wide * 0.9 + innerUp * 0.5 + outerUp * 0.5 + jaw * 0.6 - smile * 0.6),
+    sad:       clamp(frown * 1.4 + innerUp * 0.6 + g("mouthShrugLower") * 0.3 - smile * 0.8 - jaw * 0.3),
+    angry:     clamp(browDown * 1.2 + squint * 0.3 + press * 0.4 - smile * 0.8 - innerUp * 0.3),
+    disgust:   clamp(sneer * 1.5 + upper * 0.8 - smile * 0.5),
+  };
+  s.neutral = clamp(0.35 - Math.max(...Object.values(s)) * 0.3);
+  return s;
+}
+// smooth per face (matched by position) so the label doesn't flicker
+let emoTracks = [];
+function smoothEmotion(c, s, size) {
+  let t = emoTracks.find(e => Math.hypot(e.c.x - c.x, e.c.y - c.y) < size * 0.6);
+  if (!t) { t = { c, s: { ...s }, seen: 0 }; emoTracks.push(t); }
+  t.c = c; t.seen = performance.now();
+  for (const k in s) t.s[k] += (s[k] - t.s[k]) * 0.3;
+  emoTracks = emoTracks.filter(e => performance.now() - e.seen < 1000);
+  return t.s;
+}
+function topEmotion(s) {
+  const total = Object.values(s).reduce((a, b) => a + b, 0) || 1;
+  let key = "neutral"; for (const k in s) if (s[k] > s[key]) key = k;
+  return { key, p: s[key] / total };
+}
+let emoPanelT = 0;
+function updateEmoPanel(faces) {
+  const now = performance.now(); if (now - emoPanelT < 150) return; emoPanelT = now;
+  const f = faces.find(x => x.emo && !x.age);
+  if (!f || !$("optEmotion").checked) { $("emoTop").textContent = "–"; $("emoTop").style.color = ""; $("emoBars").textContent = ""; return; }
+  const top = topEmotion(f.emo), total = Object.values(f.emo).reduce((a, b) => a + b, 0) || 1;
+  $("emoTop").textContent = EMO[top.key].name; $("emoTop").style.color = EMO[top.key].color;
+  const box = $("emoBars");
+  if (!box.children.length) for (const k in EMO) {
+    const r = document.createElement("div"); r.className = "emo"; r.dataset.k = k;
+    const n = document.createElement("span"); n.textContent = EMO[k].name;
+    const bar = document.createElement("i"); const fill = document.createElement("b"); fill.style.background = EMO[k].color; bar.append(fill);
+    const v = document.createElement("span");
+    r.append(n, bar, v); box.append(r);
+  }
+  for (const r of box.children) {
+    const p = f.emo[r.dataset.k] / total;
+    r.children[1].firstChild.style.width = Math.round(p * 100) + "%";
+    r.children[2].textContent = Math.round(p * 100) + "%";
+  }
+}
+
+// ---------- Body box ----------
+function bodyBox(lm, i, W, H, lw) {
+  const P = lm.map(p => ({ x: p.x * W, y: p.y * H })).filter((p, k) => k <= 10 || vis(lm[k]));
+  if (P.length < 13) return;
+  const b = bounds(P), shw = Math.abs(lm[11].x - lm[12].x) * W;
+  const pad = Math.max(lw * 4, shw * 0.12);
+  const x = Math.max(0, b.x - pad), y = Math.max(0, b.y - pad - shw * 0.3);   // extra room above for top of head
+  const w = Math.min(W, b.x + b.w + pad) - x, h = Math.min(H, b.y + b.h + pad) - y;
+  ctx.strokeStyle = "#00e08a"; ctx.lineWidth = lw * 1.2; ctx.strokeRect(x, y, w, h);
+  ctx.save(); if (MIRROR) ctx.scale(-1, 1);
+  ctx.font = `600 ${Math.round(W / 50)}px Inter, sans-serif`; ctx.fillStyle = "#00e08a";
+  ctx.fillText(`Body ${i + 1}`, (MIRROR ? -(x + w) : x) + lw * 2, y + Math.round(W / 50) + lw * 2);
+  ctx.restore();
+}
+
+// ---------- Body (33 pose landmarks) ----------
+const BODY = [
+  // [a, b, color]
+  ...[[11,12],[11,23],[12,24],[23,24]].map(c => [...c, "#ffffff"]),                                // torso
+  ...[[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[23,25],[25,27],[27,29],[29,31],[27,31]].map(c => [...c, "#ff9f40"]), // left
+  ...[[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[24,26],[26,28],[28,30],[30,32],[28,32]].map(c => [...c, "#4da3ff"]), // right
+];
+const vis = p => (p.visibility ?? 1) > 0.3;
+const NOFACE = i => i > 10;   // landmarks 0–10 are the face: never drawn
+
+// Smoothing: each body keeps its slot (matched by hip position), points are
+// blended with the previous frame so lines don't jitter.
+let smooth = [];
+function smoothBodies(bodies) {
+  if (!$("optSmooth").checked) { smooth = []; return bodies; }
+  const hip = b => ({ x: (b[23].x + b[24].x) / 2, y: (b[23].y + b[24].y) / 2 });
+  const out = [], used = new Set();
+  for (const b of bodies) {
+    let best = -1, bd = 0.25;
+    smooth.forEach((s, i) => {
+      if (used.has(i)) return;
+      const d = Math.hypot(hip(b).x - hip(s).x, hip(b).y - hip(s).y);
+      if (d < bd) { bd = d; best = i; }
+    });
+    const t = performance.now();
+    let f;
+    if (best < 0) f = b.map(() => new PointFilter(1.2, 10));
+    else { used.add(best); f = smooth[best].f; }
+    const pts = b.map((p, i) => {
+      const q = f[i].filter(p, t);
+      return { x: q.x, y: q.y, z: p.z, visibility: p.visibility };
+    });
+    pts.f = f; pts.miss = 0;
+    out.push(pts);
+  }
+  // a body that vanished for a moment stays for 4 frames
+  smooth.forEach((s, i) => { if (!used.has(i) && (s.miss || 0) < 4) { const k = s.map(p => ({ ...p })); k.f = s.f; k.miss = (s.miss || 0) + 1; out.push(k); } });
+  smooth = out;
+  return out;
+}
+
+function drawBody(lm, W, H, maxLw) {
+  const P = lm.map((p, i) => ({ x: p.x * W, y: p.y * H, v: NOFACE(i) && vis(p) }));
+  // size of the body on screen (shoulder width / torso length): lines and joints scale with it
+  const bs = Math.max(Math.hypot(P[11].x - P[12].x, P[11].y - P[12].y),
+                      Math.hypot((P[11].x + P[12].x - P[23].x - P[24].x) / 2, (P[11].y + P[12].y - P[23].y - P[24].y) / 2) * 0.6);
+  const lw = Math.min(Math.max(bs * 0.022, 1), maxLw * 1.3);
+  ctx.lineCap = "round";
+  for (const [a, b, c] of BODY) {
+    if (!P[a].v || !P[b].v) continue;
+    ctx.strokeStyle = c;
+    ctx.lineWidth = lw * 2.4;
+    line(P[a], P[b]);
+  }
+  // spine: mid-shoulders to mid-hips
+  if (P[11].v && P[12].v && P[23].v && P[24].v) {
+    const m = (i, j) => ({ x: (P[i].x + P[j].x) / 2, y: (P[i].y + P[j].y) / 2 });
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = lw * 1.2;
+    ctx.setLineDash([lw * 3, lw * 2]); line(m(11, 12), m(23, 24)); ctx.setLineDash([]);
+  }
+  if ($("optJoints").checked) P.forEach((p, i) => {
+    if (!p.v) return;
+    const r = lw * 2.2;
+    ctx.fillStyle = "#07130d"; ctx.beginPath(); ctx.arc(p.x, p.y, r + lw * 0.6, 0, 7); ctx.fill();
+    ctx.fillStyle = i % 2 ? "#ff9f40" : "#4da3ff";
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+  });
+  if ($("optIds").checked) {
+    ctx.save(); if (MIRROR) ctx.scale(-1, 1);
+    ctx.font = `600 ${Math.round(W / 70)}px Inter, sans-serif`; ctx.fillStyle = "#fff";
+    P.forEach((p, i) => p.v && ctx.fillText(i, (MIRROR ? -p.x : p.x) + lw * 3, p.y - lw * 3));
+    ctx.restore();
+  }
+}
+
+// angle at b between a-b-c, in degrees (2D)
+function angle(a, b, c) {
+  const v1 = Math.atan2(a.y - b.y, a.x - b.x), v2 = Math.atan2(c.y - b.y, c.x - b.x);
+  let d = Math.abs(v1 - v2) * 180 / Math.PI;
+  return Math.round(d > 180 ? 360 - d : d);
+}
+
+function updateBody(pose) {
+  const bodies = pose.landmarks || [];
+  $("bcount").textContent = bodies.length;
+  const lm = bodies[0];
+  if (!lm) { for (const id of ["bpose", "belbow", "bknee", "btilt"]) $(id).textContent = "–"; return; }
+  const A = (a, b, c) => vis(lm[a]) && vis(lm[b]) && vis(lm[c]) ? angle(lm[a], lm[b], lm[c]) + "°" : "–";
+  $("belbow").textContent = A(11, 13, 15) + " / " + A(12, 14, 16);
+  $("bknee").textContent = A(23, 25, 27) + " / " + A(24, 26, 28);
+  const tilt = Math.round(Math.atan2(lm[11].y - lm[12].y, lm[11].x - lm[12].x) * 180 / Math.PI);
+  $("btilt").textContent = (vis(lm[11]) && vis(lm[12])) ? Math.abs(tilt > 90 ? 180 - tilt : tilt < -90 ? 180 + tilt : tilt) + "°" : "–";
+  // simple posture labels
+  const sh = Math.min(lm[11].y, lm[12].y), shw = Math.abs(lm[11].x - lm[12].x);
+  const up = i => vis(lm[i]) && lm[i].y < sh - shw * 0.6;   // wrist well above shoulders
+  let label = "Standing / neutral";
+  if (up(15) && up(16)) label = "Both arms up";
+  else if (up(15) || up(16)) label = "One arm up";
+  else if (vis(lm[15]) && vis(lm[16]) && vis(lm[11]) && vis(lm[12]) &&
+           Math.abs(lm[15].y - lm[11].y) < 0.08 && Math.abs(lm[16].y - lm[12].y) < 0.08) label = "T-Pose";
+  else if (vis(lm[25]) && vis(lm[23]) && lm[25].y - lm[23].y < 0.1) label = "Squatting / sitting";
+  $("bpose").textContent = label;
+}
+
+function drawGrid(W, H) {
+  ctx.strokeStyle = "#10261b"; ctx.lineWidth = 1;
+  const step = W / 16;
+  for (let x = 0; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+}
+
+const line = (a, b) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z - b.z));
+
+function handLabel(res, h) {
+  const info = res.hands[h];
+  if (!info) return "Hand";
+  const name = info.side === "L" ? "Left hand" : "Right hand";
+  return `${name} ${Math.round(info.score * 100)}%${info.zoom ? " (Zoom)" : ""}`;
+}
+
+// ---------- Better hand tracking ----------
+// 1) Full-frame hand model (up to 4 hands).
+// 2) Zoom (second hand model on an enlarged cut-out):
+//    - a hand lost for a moment (fast move, blur) is searched where it was
+//    - small / far-away hands get their fingers re-measured from a close-up
+//    - wrists the body model sees without a hand are searched
+// 3) Left/right taken from the body model when possible (much more reliable).
+// 4) Each hand keeps its own slot and is smoothed with a One-Euro filter
+//    (calm when still, no lag when moving fast).
+const zoomCanvas = document.createElement("canvas"), zctx = zoomCanvas.getContext("2d");
+zoomCanvas.width = zoomCanvas.height = 256;
+let handTracks = [];
+const handScan = { n: 0, tile: 0 };
+
+function trackHands(t, bodies, zoomNow = true) {
+  const W = canvas.width, H = canvas.height;
+  const full = landmarker.detectForVideo(mlSrc, t);
+  let found = (full.landmarks || []).map((lm, i) => {
+    const c = (full.handedness || full.handednesses || [])[i]?.[0];
+    // MediaPipe expects a mirrored image; we give it the raw camera, so swap
+    return { lm, side: c?.categoryName === "Left" ? "R" : "L", score: c?.score ?? 0.5, zoom: false };
+  });
+  const px = p => ({ x: p.x * W, y: p.y * H });
+  const handSize = lm => Math.hypot((lm[0].x - lm[9].x) * W, (lm[0].y - lm[9].y) * H);
+
+  // zoom search: cut out an area, enlarge it, look again with the second hand model
+  let crops = 0;
+  const maxCrops = zoomNow ? { normal: 3, gentle: 2, min: 1 }[pcLoad()] : 1;
+  const zoomFind = (cx, cy, size) => {
+    if (!zoomHands || crops >= maxCrops) return null;
+    size = Math.min(Math.max(size, 64), W, H);
+    const x0 = Math.min(Math.max(cx - size / 2, 0), W - size), y0 = Math.min(Math.max(cy - size / 2, 0), H - size);
+    zctx.drawImage(mlSrc, x0, y0, size, size, 0, 0, 256, 256);
+    crops++;
+    const r = zoomHands.detect(zoomCanvas), hs = r.handedness || r.handednesses || [];
+    const all = (r.landmarks || []).map((lm, i) => ({ lm: lm.map(p => ({ x: (x0 + p.x * size) / W, y: (y0 + p.y * size) / H, z: p.z * size / W })),
+             score: hs[i]?.[0]?.score ?? 0.5, side: hs[i]?.[0]?.categoryName === "Left" ? "R" : "L" }));
+    if (!all.length) return null;
+    // the hand closest to the middle of the cut-out (that is the one we zoomed in on)
+    all.sort((a, b) => Math.hypot(a.lm[9].x * W - cx, a.lm[9].y * H - cy) - Math.hypot(b.lm[9].x * W - cx, b.lm[9].y * H - cy));
+    all[0].all = all;
+    return all[0];
+  };
+  const box = lm => { let x1 = 1, y1 = 1, x2 = 0, y2 = 0; for (const p of lm) { x1 = Math.min(x1, p.x); y1 = Math.min(y1, p.y); x2 = Math.max(x2, p.x); y2 = Math.max(y2, p.y); }
+    return { cx: (x1 + x2) / 2 * W, cy: (y1 + y2) / 2 * H, s: Math.max((x2 - x1) * W, (y2 - y1) * H) }; };
+  const near = (lm, x, y, d) => Math.hypot(lm[9].x * W - x, lm[9].y * H - y) < d;
+
+  // 1) lost-hand rescue: a hand seen a moment ago but missing now -> search where it was
+  for (const tr of handTracks) {
+    if (found.some(f => near(f.lm, tr.lm[9].x * W, tr.lm[9].y * H, handSize(tr.lm) * 1.5))) continue;
+    const b = box(tr.lm), z = zoomFind(b.cx, b.cy, b.s * 2.6);
+    if (z && near(z.lm, b.cx, b.cy, b.s * 1.5)) found.push({ lm: z.lm, score: z.score, side: tr.side, zoom: true });
+  }
+  // 2) far-away / small hands: refine the fingers from an enlarged cut-out
+  if (zoomNow) for (const f of found) {
+    if (f.zoom || handSize(f.lm) > H * 0.11) continue;
+    const b = box(f.lm), z = zoomFind(b.cx, b.cy, b.s * 2.2);
+    if (z && near(z.lm, b.cx, b.cy, b.s * 0.8)) { f.lm = z.lm; f.score = Math.max(f.score, z.score); f.zoom = true; }
+  }
+  // 3) wrists the body model sees without a hand -> look there
+  if (zoomNow) for (const body of bodies) for (const [wr, el, side, k1, k2] of [[15, 13, "L", 17, 19], [16, 14, "R", 18, 20]]) {
+    if (crops >= maxCrops || !vis(body[wr]) || !vis(body[el])) continue;
+    const w = px(body[wr]), e = px(body[el]), fore = Math.hypot(w.x - e.x, w.y - e.y);
+    if (found.some(f => { const f0 = px(f.lm[0]); return Math.hypot(f0.x - w.x, f0.y - w.y) < Math.max(fore * 0.6, handSize(f.lm)); })) continue;
+    const knuckles = mid(px(body[k1]), px(body[k2]));
+    const z = zoomFind(w.x + (knuckles.x - w.x) * 0.6, w.y + (knuckles.y - w.y) * 0.6, fore * 1.4);
+    if (z) found.push({ lm: z.lm, score: z.score, side, zoom: true });
+  }
+  // 4) sweep: every few frames look at one of 6 close-up tiles of the picture -> finds
+  //    small / far-away hands the full-picture search misses; once found they are
+  //    followed by the rescue above every frame
+  if (zoomHands && pcLoad() !== "min" && crops < maxCrops + 1 && ++handScan.n % [2, 3, 6][tier] === 0) {
+    const ts = Math.round(Math.min(W, H) * 0.62), i = handScan.tile++ % 6;
+    const cx = [ts / 2, W / 2, W - ts / 2][i % 3], cy = i < 3 ? ts / 2 : H - ts / 2;
+    crops = Math.min(crops, maxCrops - 1);
+    const z = zoomFind(cx, cy, ts);
+    for (const h of z?.all || []) if (h.score >= 0.75 && !found.some(f => near(f.lm, h.lm[9].x * W, h.lm[9].y * H, handSize(f.lm)))) found.push({ ...h, zoom: true });
+  }
+
+  // left/right from the body: nearest pose wrist wins
+  for (const f of found) {
+    const f0 = px(f.lm[0]); let best = Infinity;
+    for (const body of bodies) for (const [wr, side] of [[15, "L"], [16, "R"]]) {
+      if (!vis(body[wr])) continue;
+      const w = px(body[wr]), dd = Math.hypot(w.x - f0.x, w.y - f0.y);
+      if (dd < best && dd < handSize(f.lm) * 1.2) { best = dd; f.side = side; }
+    }
+  }
+
+  // remove duplicates (same hand found twice)
+  found.sort((a, b) => b.score - a.score);
+  found = found.filter((f, i) => !found.slice(0, i).some(g =>
+    Math.hypot((f.lm[9].x - g.lm[9].x) * W, (f.lm[9].y - g.lm[9].y) * H) < handSize(g.lm) * 0.5));
+
+  // match to existing tracks
+  const smoothOn = $("optSmooth").checked, used = new Set(), next = [];
+  for (const f of found) {
+    let best = null, bd = Infinity;
+    for (const tr of handTracks) {
+      if (used.has(tr)) continue;
+      const dd = Math.hypot((f.lm[0].x - tr.lm[0].x) * W, (f.lm[0].y - tr.lm[0].y) * H) + (tr.side === f.side ? 0 : handSize(f.lm));
+      if (dd < bd && dd < Math.max(handSize(f.lm) * 2, 60)) { bd = dd; best = tr; }
+    }
+    if (best) {
+      used.add(best);
+      best.lm = smoothOn ? f.lm.map((p, i) => best.filters[i].filter(p, t)) : f.lm;
+      Object.assign(best, { side: f.side, score: f.score, zoom: f.zoom, miss: 0 });
+      next.push(best);
+    } else {
+      const slot = [0, 1, 2, 3, 4, 5].find(s => !handTracks.some(tr => tr.slot === s) && !next.some(tr => tr.slot === s));
+      if (slot === undefined) continue;
+      const filters = f.lm.map(() => new PointFilter());
+      f.lm.forEach((p, i) => filters[i].filter(p, t));
+      next.push({ ...f, slot, filters, miss: 0 });
+    }
+  }
+  // keep a lost hand for 4 frames so it doesn't flicker
+  for (const tr of handTracks) if (!used.has(tr) && tr.miss < 4) next.push({ ...tr, miss: tr.miss + 1 });
+  handTracks = next.sort((a, b) => a.slot - b.slot);
+  return { landmarks: handTracks.map(h => h.lm), hands: handTracks };
+}
+
+// One-Euro filter (Casiez et al.) for x, y, z of one landmark
+class OneEuro {
+  constructor(minCut = 0.9, beta = 12, dCut = 1) { Object.assign(this, { minCut, beta, dCut, x: null, dx: 0, t: 0 }); }
+  a(cut, dt) { const r = 2 * Math.PI * cut * dt; return r / (r + 1); }
+  filter(v, t) {
+    if (this.x === null) { this.x = v; this.t = t; return v; }
+    const dt = Math.max((t - this.t) / 1000, 1e-3); this.t = t;
+    const dx = (v - this.x) / dt;
+    this.dx += this.a(this.dCut, dt) * (dx - this.dx);
+    this.x += this.a(this.minCut + this.beta * Math.abs(this.dx), dt) * (v - this.x);
+    return this.x;
+  }
+}
+class PointFilter {
+  constructor(minCut, beta) { this.fx = new OneEuro(minCut, beta); this.fy = new OneEuro(minCut, beta); this.fz = new OneEuro(minCut, beta); }
+  filter(p, t) { return { x: this.fx.filter(p.x, t), y: this.fy.filter(p.y, t), z: this.fz.filter(p.z, t) }; }
+}
+
+// 3D joint angle at b (degrees)
+function angle3(a, b, c) {
+  const u = [a.x - b.x, a.y - b.y, a.z - b.z], v = [c.x - b.x, c.y - b.y, c.z - b.z];
+  const dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  return Math.acos(Math.max(-1, Math.min(1, dot / (Math.hypot(...u) * Math.hypot(...v) || 1)))) * 180 / Math.PI;
+}
+
+// finger straight = its joints are nearly straight (works at any hand rotation)
+function extended(lm) {
+  const straight = (a, b, c, d) => angle3(lm[a], lm[b], lm[c]) > 150 && angle3(lm[b], lm[c], lm[d]) > 140;
+  const thumb = angle3(lm[2], lm[3], lm[4]) > 145 && dist(lm[4], lm[5]) > dist(lm[3], lm[5]) * 1.05
+             && dist(lm[4], lm[9]) > dist(lm[0], lm[9]) * 0.55;
+  return [thumb, straight(5, 6, 7, 8), straight(9, 10, 11, 12), straight(13, 14, 15, 16), straight(17, 18, 19, 20)];
+}
+
+function gesture(lm, ext) {
+  const [th, ix, mi, ri, pi] = ext, n = ext.filter(Boolean).length;
+  const pinch = dist(lm[4], lm[8]) / dist(lm[0], lm[9]);
+  if (pinch < 0.3 && mi && ri && pi) return "OK";
+  if (n === 0) return "Fist";
+  if (n === 5) return "Open hand";
+  if (th && n === 1) return lm[4].y < lm[2].y ? "Thumbs up" : "Thumbs down";
+  if (ix && mi && !ri && !pi) return "Peace / two";
+  if (ix && !mi && !ri && !pi) return "Pointing";
+  if (ix && pi && !mi && !ri) return "Rock";
+  if (th && pi && !ix && !mi && !ri) return "Hang Loose";
+  return n + (n === 1 ? " finger" : " fingers");
+}
+
+function updatePanel(res) {
+  const hands = res.landmarks || [];
+  $("count").textContent = hands.length;
+  $("h0").textContent = hands[0] ? handLabel(res, 0) : "–";
+  $("h1").textContent = hands[1] ? handLabel(res, 1) : "–";
+  const lm = hands[0];
+  if (!lm) {
+    fingerEls.forEach(el => { el.classList.remove("on"); el.style.background = ""; });
+    $("fcount").textContent = 0;
+    for (const id of ["px", "py", "pz", "pinch", "gesture"]) $(id).textContent = "–";
+    return;
+  }
+  const ext = extended(lm);
+  ext.forEach((on, i) => { fingerEls[i].classList.toggle("on", on); fingerEls[i].style.background = on ? FINGERS[i].color : ""; });
+  $("fcount").textContent = ext.filter(Boolean).length;
+  $("gesture").textContent = gesture(lm, ext);
+  const tip = lm[8];
+  $("px").textContent = (MIRROR ? 1 - tip.x : tip.x).toFixed(3);   // same direction as the view
+  $("py").textContent = tip.y.toFixed(3);
+  $("pz").textContent = tip.z.toFixed(3);
+  const d = dist(lm[4], lm[8]) / dist(lm[0], lm[9]);
+  $("pinch").textContent = d < 0.35 ? "Yes" : d.toFixed(2);
+}
+
+$("start").addEventListener("click", start);
+$("clear").addEventListener("click", () => { trails = [{}, {}, {}, {}, {}, {}]; });
+$("objModel").addEventListener("change", async e => {
+  if (!visionFiles) return;
+  $("objModel").disabled = true;
+  try { await loadObjects(e.target.value); } finally { $("objModel").disabled = false; }
+});
+$("model").addEventListener("change", async e => {
+  if (!visionFiles) return;
+  $("model").disabled = true;
+  try { await loadPose(e.target.value); } finally { $("model").disabled = false; }
+});
+$("res").addEventListener("change", async () => {
+  const track = video.srcObject?.getVideoTracks()[0];
+  if (track) try { await track.applyConstraints(camSize()); } catch {}
+});
+
+// Microphone: own stream, all browser processing off so the browser does not
+// change the system mic volume (auto gain) or switch the device into "call mode".
+// ---------- Recording (like OBS: records the composed picture) ----------
+const recCanvas = $("out"), rctx = recCanvas.getContext("2d");
+
+// what is behind the lines: camera picture, green screen or dark
+function bgMode() {
+  if (xrs.session) return "video";        // Mixed Reality: the real room is the background
+  if (document.body.classList.contains("cam") && $("camBg").value !== "video") return $("camBg").value;
+  return $("optVideo").checked ? "video" : "dark";
+}
+let recorder = null, recChunks = [], recStart = 0, recTimer = 0, recAudio = null;
+
+// camera + overlay, mirrored exactly like on screen
+function composeFrame() {
+  const W = canvas.width, H = canvas.height;
+  if (recCanvas.width !== W || recCanvas.height !== H) { recCanvas.width = W; recCanvas.height = H; }
+  rctx.fillStyle = "#000"; rctx.fillRect(0, 0, W, H);
+  rctx.save(); if (MIRROR) { rctx.translate(W, 0); rctx.scale(-1, 1); }
+  if (bgMode() === "video") rctx.drawImage(snapOk && snap.width === W ? snap : video, 0, 0, W, H);
+  rctx.drawImage(canvas, 0, 0);
+  rctx.restore();
+  if (recorder && $("recInfo").checked) {
+    const fs = Math.round(H / 32), lines = [
+      new Date().toLocaleTimeString("en-GB"),
+      "Hands: " + $("count").textContent + (($("gesture").textContent !== "–") ? " · " + $("gesture").textContent : ""),
+      "Bodies: " + $("bcount").textContent + (($("bpose").textContent !== "–") ? " · " + $("bpose").textContent : ""),
+    ];
+    rctx.font = `600 ${fs}px Inter, sans-serif`;
+    const w = Math.max(...lines.map(l => rctx.measureText(l).width)) + fs;
+    rctx.fillStyle = "rgba(0,0,0,.55)"; rctx.fillRect(W - w - fs * 0.6, H - lines.length * fs * 1.4 - fs * 0.8, w, lines.length * fs * 1.4 + fs * 0.4);
+    rctx.fillStyle = "#fff";
+    lines.forEach((l, i) => rctx.fillText(l, W - w - fs * 0.1, H - (lines.length - i) * fs * 1.4 + fs * 0.1));
+  }
+}
+
+function pickType() {
+  const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  return types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+}
+
+async function startRec() {
+  composeFrame();
+  const stream = recCanvas.captureStream(30);
+  if ($("recMic").checked) {
+    try {
+      recAudio = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
+      recAudio.getAudioTracks().forEach(t => stream.addTrack(t));
+    } catch (e) { recAudio = null; alertNote("Microphone not available – recording without sound."); }
+  }
+  const type = pickType();
+  recorder = new MediaRecorder(stream, { mimeType: type || undefined, videoBitsPerSecond: +$("recQ").value, audioBitsPerSecond: 160000 });
+  recChunks = [];
+  recorder.ondataavailable = e => e.data.size && recChunks.push(e.data);
+  recorder.onstop = () => saveClip(new Blob(recChunks, { type: recorder.mimeType || type || "video/webm" }));
+  recorder.start(1000);
+  recStart = performance.now();
+  $("rec").textContent = "■ Stop recording";
+  $("recdot").style.display = "flex";
+  recTimer = setInterval(() => {
+    const s = Math.floor((performance.now() - recStart) / 1000);
+    $("recdot").textContent = `REC ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }, 250);
+}
+
+function stopRec() {
+  if (!recorder) return;
+  const r = recorder; recorder = null;   // stop composing frames
+  r.stop();
+  recAudio?.getTracks().forEach(t => t.stop()); recAudio = null;
+  clearInterval(recTimer);
+  $("rec").textContent = "● Start recording";
+  $("recdot").style.display = "none";
+}
+
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+}
+
+function addClip(url, name, label, isVideo) {
+  const el = document.createElement("div"); el.className = "clip";
+  const media = document.createElement(isVideo ? "video" : "img");
+  media.src = url; if (isVideo) { media.controls = true; media.muted = true; }
+  const info = document.createElement("div"); info.textContent = label;
+  const a = document.createElement("a"); a.href = url; a.download = name; a.textContent = "Save";
+  el.append(media, info, a);
+  $("clips").prepend(el);
+  a.click();                              // start the download right away
+}
+
+function saveClip(blob) {
+  const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+  const secs = Math.round((performance.now() - recStart) / 1000);
+  addClip(URL.createObjectURL(blob), `tracker_${stamp()}.${ext}`, `Video · ${secs} s · ${(blob.size / 1e6).toFixed(1)} MB · ${ext.toUpperCase()}`, true);
+}
+
+function takeShot() {
+  composeFrame();
+  recCanvas.toBlob(b => addClip(URL.createObjectURL(b), `tracker_${stamp()}.png`, "Photo · PNG", false), "image/png");
+}
+
+function alertNote(t) { $("micNote").textContent = t; toast(t, true); }
+
+$("bigstart").addEventListener("click", () => $("start").click());
+$("rec").addEventListener("click", () => recorder ? stopRec() : startRec().catch(e => { recorder = null; alertNote("Recording error: " + (e.message || e)); }));
+$("shot").addEventListener("click", takeShot);
+
+// clean full-window view for OBS window capture
+function camView(on) {
+  document.body.classList.toggle("cam", on);
+  if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (on) setTimeout(() => $("camhint").style.display = "none", 3000); else $("camhint").style.display = "";
+}
+$("camview").addEventListener("click", () => camView(true));
+
+// full screen with the settings card moved into a panel on the left
+const settingsHome = { parent: $("settings").parentNode, next: $("settings").nextSibling };
+function fullView(on) {
+  if (on === document.body.classList.contains("fs")) return;
+  document.body.classList.toggle("fs", on);
+  document.body.classList.remove("qhide");
+  if (on) {
+    $("quick").append($("settings"));
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  } else {
+    settingsHome.parent.insertBefore($("settings"), settingsHome.next);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+}
+const togglePanel = () => document.body.classList.toggle("qhide");
+$("fsbtn").addEventListener("click", () => fullView(true));
+$("qexit").addEventListener("click", () => fullView(false));
+$("qhide").addEventListener("click", togglePanel);
+$("qopen").addEventListener("click", togglePanel);
+$("qrec").addEventListener("click", () => $("rec").click());
+$("qstart").addEventListener("click", () => $("start").click());
+$("qshot").addEventListener("click", () => $("shot").click());
+$("qclear").addEventListener("click", () => $("clear").click());
+new MutationObserver(() => { $("qrec").textContent = $("rec").textContent.includes("Stop") ? "■ Stop" : "● Record"; $("qrec").disabled = $("rec").disabled; $("qshot").disabled = $("shot").disabled; $("qstart").hidden = !$("rec").disabled; })
+  .observe($("rec"), { childList: true, attributes: true, characterData: true, subtree: true });
+$("qrec").disabled = $("qshot").disabled = true;
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("fs")) fullView(false); });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("cam")) camView(false); });
+addEventListener("keydown", e => {
+  if (e.target.closest("input,select,textarea")) return;
+  if (document.body.classList.contains("cam") && /^(Escape|k|K)$/.test(e.key)) { camView(false); return; }
+  if (e.key === "m" || e.key === "M") { setMirror(!MIRROR); return; }
+  if (e.key === "x" || e.key === "X") { brb.on = !brb.on; return; }
+  if (e.key === "v" || e.key === "V") { fullView(!document.body.classList.contains("fs")); return; }
+  if ((e.key === "h" || e.key === "H") && document.body.classList.contains("fs")) { togglePanel(); return; }
+  if (e.key === "Escape" && document.body.classList.contains("fs")) { fullView(false); return; }
+  if ($("rec").disabled) return;
+  if (e.key === "r" || e.key === "R") $("rec").click();
+  if (e.key === "f" || e.key === "F") takeShot();
+});
+
+let micStream = null, audioCtx = null;
+async function toggleMic() {
+  if (micStream) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null; audioCtx?.close(); audioCtx = null;
+    $("mic").textContent = "Turn microphone on"; $("level").style.width = "0";
+    return;
+  }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      video: false,
+    });
+    audioCtx = new AudioContext();
+    const an = audioCtx.createAnalyser(); an.fftSize = 512;
+    audioCtx.createMediaStreamSource(micStream).connect(an);   // not connected to speakers: no echo
+    const buf = new Float32Array(an.fftSize);
+    $("mic").textContent = "Turn microphone off";
+    $("micNote").textContent = "Mic active: " + (micStream.getAudioTracks()[0]?.label || "default device");
+    const tick = () => {
+      if (!micStream) return;
+      an.getFloatTimeDomainData(buf);
+      let s = 0; for (const v of buf) s += v * v;
+      $("level").style.width = Math.min(100, Math.sqrt(s / buf.length) * 400) + "%";
+      requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) {
+    micStream = null;
+    $("micNote").textContent = "Mic error: " + (e.message || e);
+  }
+}
+$("mic").addEventListener("click", toggleMic);
+</script>
+</body>
+</html>
