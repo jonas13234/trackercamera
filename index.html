@@ -88,6 +88,15 @@ body.cam #video,body.cam #overlay{visibility:hidden}
 body.cam .camhint{display:block}
 body.fs{overflow:hidden;background:#000}
 body.fs header,body.fs aside{display:none}
+#xrGate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 40%,#0f3a27,#050b08);cursor:pointer;text-align:center;padding:30px}
+#xrGate[hidden]{display:none}
+#xrGate .gbox{max-width:760px}
+#xrGate .glogo{font-size:84px;color:var(--acc,#00e08a);line-height:1}
+#xrGate h2{font:700 46px/1.15 "Space Grotesk",sans-serif;margin:18px 0 10px}
+#xrGate p{font-size:21px;color:#b9cfc7;margin:8px 0}
+#xrGate .gkeys{font-size:17px;margin-top:22px}
+#xrGate button{margin-top:28px;font-size:16px}
+body.xrmenu aside{position:fixed!important;left:0!important;top:0!important;width:440px!important;height:604px!important;max-height:none!important;z-index:60;display:flex!important;border-radius:0}
 body.fs main{display:block;padding:0;max-width:none}
 body.fs .stage{width:100vw;height:100vh;aspect-ratio:auto!important;border:0;border-radius:0}
 .quick{position:fixed;top:0;left:0;bottom:0;width:320px;max-width:85vw;background:rgba(6,13,10,.9);backdrop-filter:blur(10px);border-right:1px solid var(--line);padding:14px;overflow-y:auto;z-index:6;display:none;flex-direction:column;gap:10px}
@@ -110,6 +119,14 @@ body.fs.qhide .qopen{display:block}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
 .meter div{height:100%;width:0;background:var(--acc);transition:width .05s}
+input[type=text]{font:14px Inter,sans-serif;width:100%;min-height:40px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:0 10px;margin:2px 0 8px;box-sizing:border-box}
+.facerow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;font-weight:600}
+.facerow span{overflow-wrap:anywhere}
+#faceKeys:not([hidden]){display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px}
+.holobtns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.holobtns.two{grid-template-columns:1fr 1fr}
+.holobtns button{padding:0 4px;min-height:40px;font-size:13px}
+#faceKeys button{padding:0;min-height:38px}
 select{font:14px Inter,sans-serif;width:100%;min-height:40px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:9px;padding:0 10px;margin:2px 0 6px}
 .field{display:block;padding:6px 0 0;color:var(--dim);font-size:12px;cursor:default}
 .emo{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;padding:2px 0}
@@ -135,6 +152,15 @@ body.fs .left,body.cam .left{display:block}
 </style>
 </head>
 <body>
+<div id="xrGate" hidden>
+  <div class="gbox">
+    <div class="glogo">◉</div>
+    <h2>Tap anywhere to start</h2>
+    <p>You see your room through the headset cameras – with all lines and boxes on top.</p>
+    <p class="gkeys"><b>≡ button</b> (floating, lower left) or <b>X / Y</b> = menu · <b>pinch</b> or <b>trigger</b> = click · <b>B</b> or Meta button = back here</p>
+    <button id="xrStay" class="ghost">Stay on this page</button>
+  </div>
+</div>
 <header>
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#002414" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20l3-6 3-4 3 4 3 6"/><circle cx="12" cy="5" r="2"/></svg></div>
@@ -301,6 +327,84 @@ body.fs .left,body.cam .left{display:block}
           </details>
         </div>
         <div class="card">
+          <h3>Power arm (Quest)</h3>
+          <label class="sw">Armor on my arm <input type="checkbox" id="optArm"></label>
+          <label class="field" for="armSide">Arm</label>
+          <select id="armSide"><option value="right" selected>Right</option><option value="left">Left</option><option value="both">Both</option></select>
+          <label class="field" for="armStyle">Look</label>
+          <select id="armStyle"><option value="holo" selected>Hologram</option><option value="metal">Solid metal</option></select>
+          <label class="field" for="armColor">Main color</label>
+          <select id="armColor"><option value="cyan" selected>Cyan</option><option value="red">Red</option><option value="gold">Gold</option><option value="steel">Steel</option><option value="black">Black</option><option value="blue">Blue</option><option value="green">Green</option><option value="white">White</option></select>
+          <label class="field" for="armAccent">Second color</label>
+          <select id="armAccent"><option value="cyan">Cyan</option><option value="red">Red</option><option value="gold">Gold</option><option value="steel">Steel</option><option value="black">Black</option><option value="blue">Blue</option><option value="green">Green</option><option value="white" selected>White</option></select>
+          <label class="field" for="armLight">Light</label>
+          <select id="armLight"><option value="cyan" selected>Cyan</option><option value="red">Red</option><option value="gold">Gold</option><option value="green">Green</option><option value="white">White</option></select>
+          <label class="field" for="armSize">Thickness: <span id="vArmSize"></span> %</label>
+          <input type="range" id="armSize" min="0.8" max="1.5" step="any" value="1" style="width:100%">
+          <label class="field" for="armLen">Forearm length: <span id="vArmLen"></span> cm</label>
+          <input type="range" id="armLen" min="0.15" max="0.32" step="any" value="0.24" style="width:100%">
+          <label class="sw">Palm blast <input type="checkbox" id="optArmBlast" checked></label>
+          <label class="sw">Sounds <input type="checkbox" id="optArmSound" checked></label>
+          <p class="note">Needs hand tracking: put the controllers down. Hold your open palm away from you and the light charges and fires. It pushes holograms away.</p>
+        </div>
+        <div class="card">
+          <h3>Holograms</h3>
+          <label class="sw">Holograms you can grab <input type="checkbox" id="optHolo"></label>
+          <p class="note" style="margin:6px 0">Add a shape (keys <kbd>1</kbd>–<kbd>7</kbd>):</p>
+          <div id="holoBtns" class="holobtns"></div>
+          <div class="holobtns two"><button id="holoBack" class="ghost" type="button">Bring back</button><button id="holoClear" class="ghost" type="button">Remove all</button></div>
+          <label class="sw">Shape shelf in the picture <input type="checkbox" id="optHoloShelf" checked></label>
+          <label class="sw">Gravity (shapes fall down) <input type="checkbox" id="optHoloGrav"></label>
+          <label class="field" for="holoStretch">Stretching with two hands</label>
+          <select id="holoStretch">
+            <option value="axis" selected>In the direction I pull</option>
+            <option value="all">Whole shape bigger / smaller</option>
+          </select>
+          <label class="field" for="holoColor">Color</label>
+          <select id="holoColor">
+            <option value="mix" selected>Every shape its own</option>
+            <option value="cyan">Cyan</option>
+            <option value="gold">Gold</option>
+            <option value="red">Red</option>
+            <option value="green">Green</option>
+            <option value="purple">Purple</option>
+          </select>
+          <p class="note"><b>Grab:</b> pinch thumb and index finger (or make a fist) on a shape. <b>Turn:</b> turn your hand. <b>Stretch:</b> grab it with both hands and pull apart. <b>Throw:</b> move fast and let go. Put a shape back on the shelf to remove it. On the Quest you can also point at a far-away shape and pinch: it flies into your hand.</p>
+        </div>
+        <div class="card">
+          <h3>Saved faces</h3>
+          <label class="sw">Show names of saved faces <input type="checkbox" id="optFaceId" checked></label>
+          <label class="sw">Voice commands (“save face name …”, “spawn a cube”) <input type="checkbox" id="optVoice"></label>
+          <label class="field" for="voiceLang">I speak</label>
+          <select id="voiceLang">
+            <option value="en-US" selected>English</option>
+            <option value="de-DE">Deutsch</option>
+          </select>
+          <p class="note" id="voiceNote" style="margin:4px 0 8px"></p>
+          <label class="field" for="faceName">Or type a name (saves the biggest face)</label>
+          <input type="text" id="faceName" maxlength="24" autocomplete="off" placeholder="Name">
+          <div id="faceKeys" hidden></div>
+          <button id="faceSave" class="ghost wide" type="button">Save this face</button>
+          <p class="note" id="faceNote" style="margin:8px 0 4px"></p>
+          <div id="faceList"></div>
+          <p class="note">Ask people before you save their face. Saved faces stay in this browser (as numbers, not as a photo). While the voice command is on, your browser sends what the microphone hears to its speech service (Google in Chrome, Microsoft in Edge).</p>
+        </div>
+        <div class="card">
+          <h3>Helmet HUD</h3>
+          <label class="sw">Helmet HUD overlay <kbd>U</kbd> <input type="checkbox" id="optHud"></label>
+          <label class="sw">Helmet edge + side panels <input type="checkbox" id="optHudFrame" checked></label>
+          <label class="sw">Effects on the hands (brackets + glow) <input type="checkbox" id="optHudHands"></label>
+          <label class="sw">Palm charge (needs “Effects on the hands”) <input type="checkbox" id="optHudPalm" checked></label>
+          <label class="field" for="hudColor">HUD color</label>
+          <select id="hudColor">
+            <option value="cyan" selected>Cyan</option>
+            <option value="gold">Gold</option>
+            <option value="red">Red</option>
+            <option value="green">Green</option>
+          </select>
+          <p class="note">Sci-fi helmet display: target locks with distance on every person, radar, compass, power bars. Your hands keep their normal colors and stay in front of the overlay. With “Effects on the hands” on: hold an open hand to charge it, make a fist to release it. Shows in the virtual camera, recordings and on the Quest (there the helmet frame moves with your head).</p>
+        </div>
+        <div class="card">
           <h3>Performance &amp; delay</h3>
           <label class="field" for="pcLoad">Load on your PC</label>
           <select id="pcLoad">
@@ -312,6 +416,7 @@ body.fs .left,body.cam .left{display:block}
           <select id="speed">
             <option value="auto" selected>Automatic (recommended)</option>
             <option value="fast">Smoothest</option>
+            <option value="max">Maximum FPS (slow computers / Quest)</option>
             <option value="exact">Everything every frame (slow)</option>
           </select>
           <label class="field" for="model">Body detection</label>
@@ -328,6 +433,10 @@ body.fs .left,body.cam .left{display:block}
             <option value="30">30 FPS</option>
           </select>
           <label class="field" for="res">Camera resolution</label>
+          <label class="field" for="camDev">Camera</label>
+          <select id="camDev"><option value="">Automatic</option></select>
+          <p class="note" id="camWarn" style="margin:4px 0;color:#ffb35c" hidden></p>
+          <label class="field" for="res">Resolution</label>
           <select id="res">
             <option value="1280x720" selected>HD 1280×720 (sees the body better)</option>
             <option value="640x480">640×480 (faster, if your mic cuts out)</option>
@@ -419,7 +528,7 @@ const $ = id => document.getElementById(id);
 
 // ---------- settings are remembered between starts ----------
 const SAVED = [...document.querySelectorAll("#settings input[id], #settings select[id], [data-pane=rec] input[id], [data-pane=rec] select[id], #camBg, #optVcamFlip")]
-  .filter(el => el.id !== "optMirror");
+  .filter(el => el.id !== "optMirror" && el.id !== "faceName");
 for (const el of SAVED) {
   let v = null; try { v = localStorage.getItem("set:" + el.id); } catch {}
   if (v !== null) {
@@ -444,7 +553,7 @@ try { const t = localStorage.getItem("tab"); if (t && document.querySelector(`.t
 
 // ---------- quick on/off buttons under the picture ----------
 const CHIPS = [["optHands", "Hands"], ["optBody", "Body"], ["optPixel", "Hide face"], ["optFaceBox", "Face box"], ["optEmotion", "Emotion"],
-               ["optObj", "Objects"], ["optTrail", "Trails"], ["optBrb", "Be right back"], ["optMirror", "Mirror"]];
+               ["optObj", "Objects"], ["optTrail", "Trails"], ["optBrb", "Be right back"], ["optHud", "HUD"], ["optHolo", "Holograms"], ["optVoice", "Voice command"], ["optMirror", "Mirror"]];
 const chipSync = [];
 for (const [id, text] of CHIPS) {
   const el = $(id), b = document.createElement("button");
@@ -458,6 +567,7 @@ setInterval(() => chipSync.forEach(f => f()), 400);   // keyboard shortcuts chan
 
 // ---------- short messages at the bottom ----------
 function toast(text, err = false) {
+  if (typeof xrs !== "undefined" && xrs.session) { xrs.msg = text; xrs.msgUntil = performance.now() + 3500; }
   const el = $("toast"); el.textContent = text; el.className = "toast show" + (err ? " err" : "");
   clearTimeout(toast.t); toast.t = setTimeout(() => el.className = "toast", 4500);
 }
@@ -493,6 +603,7 @@ const TRAIL_LEN = 40;
 $("fingers").innerHTML = FINGERS.map(f => `<i data-c="${f.color}">${f.name}</i>`).join("");
 const fingerEls = [...$("fingers").children];
 
+const cpuModels = new Set();     // models that could not use the graphics card (much slower)
 let landmarker = null, zoomHands = null, poser = null, objDet = null, running = false, lastVideoTime = -1;
 let trails = [{}, {}, {}, {}, {}, {}];     // per hand slot: {tipIndex: [{x,y}]}
 let fpsT = performance.now(), fpsN = 0;
@@ -512,14 +623,14 @@ async function init() {
         delegate: "GPU",
       },
       runningMode: "VIDEO",
-      numHands: 4,
+      numHands: IS_HEADSET ? 2 : 4,
       minHandDetectionConfidence: 0.35,
       minHandPresenceConfidence: 0.3,
       minTrackingConfidence: 0.3,
     };
     let l;
     try { l = await HandLandmarker.createFromOptions(files, opts); }
-    catch { opts.baseOptions.delegate = "CPU"; l = await HandLandmarker.createFromOptions(files, opts); }
+    catch (gpuErr) { cpuModels.add("hands"); console.warn("hands: graphics card not usable, CPU", gpuErr); opts.baseOptions.delegate = "CPU"; l = await HandLandmarker.createFromOptions(files, opts); }
     // second hand model that looks at a zoomed-in crop around each wrist the body model finds
     const zopts = { ...opts, runningMode: "IMAGE", numHands: 2, minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3,
                     baseOptions: { ...opts.baseOptions } };
@@ -540,10 +651,11 @@ async function init() {
       minTrackingConfidence: 0.35,
     };
     try { faceDet = await FaceLandmarker.createFromOptions(files, fopts); }
-    catch { fopts.baseOptions.delegate = "CPU"; faceDet = await FaceLandmarker.createFromOptions(files, fopts); }
+    catch (gpuErr) { cpuModels.add("face"); console.warn("face: graphics card not usable, CPU", gpuErr); fopts.baseOptions.delegate = "CPU"; faceDet = await FaceLandmarker.createFromOptions(files, fopts); }
   };
   const [l] = await Promise.all([step(hands()), step(face()), step(loadObjects($("objModel").value)), step(loadPose($("model").value))]);
   landmarker = l;
+  if (cpuModels.size) alertNote(`Slow mode: ${[...cpuModels].join(", ")} can’t use the graphics card here and run on the CPU.`);
 }
 
 let visionFiles = null;
@@ -618,7 +730,8 @@ function objRequest(res) {
     const size = Math.round(Math.min(Math.max(palm * 4, 200), W, H));
     const x0 = Math.round(Math.min(Math.max(cx - size / 2, 0), W - size)), y0 = Math.round(Math.min(Math.max(cy - size / 2, 0), H - size));
     meta = { zoom: true, x0, y0, k: size / 384 };
-    bmpP = createImageBitmap(mlSrc, x0, y0, size, size, { resizeWidth: 384, resizeHeight: 384 });
+    const k = mlK();
+    bmpP = createImageBitmap(mlSrc, x0 * k, y0 * k, size * k, size * k, { resizeWidth: 384, resizeHeight: 384 });
   } else {
     const w = Math.min(W, 640), h = Math.round(H * w / W);
     meta = { zoom: false, x0: 0, y0: 0, k: W / w };
@@ -661,9 +774,50 @@ async function loadPose(kind) {
   };
   let p;
   try { p = await PoseLandmarker.createFromOptions(visionFiles, popts); }
-  catch { popts.baseOptions.delegate = "CPU"; p = await PoseLandmarker.createFromOptions(visionFiles, popts); }
+  catch (gpuErr) { cpuModels.add("body"); console.warn("body: graphics card not usable, CPU", gpuErr); popts.baseOptions.delegate = "CPU"; p = await PoseLandmarker.createFromOptions(visionFiles, popts); }
   poser = p; smooth = [];
 }
+
+// which camera: the one picked in Settings, otherwise automatic.
+// Meta Quest: the browser also offers an "avatar" camera (a drawn picture of your avatar).
+// We want the real cameras on the front of the headset ("facing back" = looking into the room).
+const ROOM_CAM = /back|environment|passthrough|world/i;
+async function openCamera() {
+  const want = $("camDev").value || (() => { try { return localStorage.getItem("camDev") || ""; } catch { return ""; } })();
+  const v = { ...camSize(), frameRate: { ideal: camFpsWanted() } };
+  if (IS_HEADSET) Object.assign(v, { width: { ideal: 1280 }, height: { ideal: 960 } });
+  let st = null;
+  if (want) st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...v, deviceId: { exact: want } } }).catch(() => null);
+  if (!st) st = await navigator.mediaDevices.getUserMedia({ audio: false, video: IS_HEADSET ? { ...v, facingMode: { ideal: "environment" } } : v });
+  const devs = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter(d => d.kind === "videoinput");
+  let curId = st.getVideoTracks()[0]?.getSettings?.().deviceId;
+  if (IS_HEADSET && !want) {
+    const room = devs.filter(d => ROOM_CAM.test(d.label));
+    if (room.length && !room.some(d => d.deviceId === curId)) {
+      const st2 = await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...v, deviceId: { exact: room[0].deviceId } } }).catch(() => null);
+      if (st2) { st.getTracks().forEach(t => t.stop()); st = st2; curId = room[0].deviceId; }
+    }
+    const usingRoom = room.some(d => d.deviceId === curId);
+    $("camWarn").hidden = usingRoom;
+    $("camWarn").innerHTML = usingRoom ? "" : "⚠ Only the avatar camera is allowed, not the real front cameras. On the Quest: <b>Settings → Privacy &amp; Safety → App permissions → Headset cameras</b> → allow <b>Browser</b>, then reload this page.";
+    if (!usingRoom) alertNote("Using the avatar camera – allow “Headset cameras” for the Browser (see Settings).");
+  }
+  // fill the camera list
+  const sel = $("camDev");
+  sel.innerHTML = '<option value="">Automatic</option>' + devs.map((d, i) => {
+    const name = d.label || "Camera " + (i + 1);
+    const nice = IS_HEADSET ? (ROOM_CAM.test(name) ? "Front camera " : "Avatar / other camera ") + "(" + name + ")" : name;
+    return `<option value="${d.deviceId}">${nice}</option>`;
+  }).join("");
+  sel.value = want && devs.some(d => d.deviceId === want) ? want : "";
+  return st;
+}
+$("camDev").addEventListener("change", async () => {
+  try { localStorage.setItem("camDev", $("camDev").value); } catch {}
+  if (!running) return;
+  try { const st = await openCamera(); video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = st; await video.play(); }
+  catch (e) { alertNote("Camera could not be switched: " + e.message); }
+});
 
 function camSize() { const [w, h] = $("res").value.split("x").map(Number); return { width: { ideal: w }, height: { ideal: h } }; }
 
@@ -671,7 +825,7 @@ async function start() {
   $("start").disabled = true;
   try {
     // camera and models start at the same time
-    const camP = navigator.mediaDevices.getUserMedia({ video: { ...camSize(), frameRate: { ideal: camFpsWanted() } }, audio: false });
+    const camP = openCamera();
     camP.catch(() => {});
     if (!landmarker) { try { await init(); } catch (e) { camP.then(st => st.getTracks().forEach(t => t.stop()), () => {}); throw e; } }
     $("msg").textContent = "Starting camera …";
@@ -707,10 +861,13 @@ const meterCv = document.createElement("canvas"), meterCtx = meterCv.getContext(
 meterCv.width = 32; meterCv.height = 18;
 const boost = { t: 0, gain: 1 };
 let mlSrc = null;
+// size of the AI picture compared to the camera picture (crops are given in camera pixels)
+const mlK = () => mlSrc && mlSrc !== video ? mlSrc.width / (video.videoWidth || mlSrc.width) : 1;
 function lightBoost() {
-  if (!$("optBoost").checked) return video;
+  const shrink = IS_HEADSET && video.videoWidth > 720;          // headset: AI works on a 640-wide copy
+  if (!$("optBoost").checked && !shrink) return video;
   const now = performance.now();
-  if (now - boost.t > 400) {     // measure the brightness ~2x a second
+  if ($("optBoost").checked && now - boost.t > 400) {     // measure the brightness ~2x a second
     boost.t = now;
     meterCtx.drawImage(video, 0, 0, 32, 18);
     const d = meterCtx.getImageData(0, 0, 32, 18).data; let sum = 0;
@@ -720,11 +877,12 @@ function lightBoost() {
     boost.gain += (want - boost.gain) * 0.5;
     $("boostInfo").textContent = boost.gain > 1.15 ? `dark room – brightened ${boost.gain.toFixed(1)}×` : "";
   }
-  if (boost.gain <= 1.15) return video;
-  const W = video.videoWidth, H = video.videoHeight;
+  const lit = $("optBoost").checked && boost.gain > 1.15;
+  if (!lit && !shrink) return video;
+  const k = shrink ? 640 / video.videoWidth : 1, W = Math.round(video.videoWidth * k), H = Math.round(video.videoHeight * k);
   if (boostCv.width !== W || boostCv.height !== H) { boostCv.width = W; boostCv.height = H; }
-  boostCtx.filter = `brightness(${boost.gain.toFixed(2)}) contrast(1.12) saturate(1.1)`;
-  boostCtx.drawImage(video, 0, 0);
+  boostCtx.filter = lit ? `brightness(${boost.gain.toFixed(2)}) contrast(1.12) saturate(1.1)` : "none";
+  boostCtx.drawImage(video, 0, 0, W, H);
   return boostCv;
 }
 
@@ -751,12 +909,15 @@ function schedule() {
   if (mode === "auto") {
     // adapt to the computer: work time per frame vs. the time between camera pictures
     const budget = 1000 / camFps;
-    if (workMs > budget * 1.15 && tier < 2) { tier++; workMs = budget * 0.9; }
+    if (workMs > budget * 1.15 && tier < 3) { tier++; workMs = budget * 0.9; }
     else if (workMs < budget * 0.5 && tier > 0) { tier--; workMs = budget * 0.7; }
-  } else tier = 2;
+  } else tier = mode === "max" ? 3 : 2;
+  // slower levels: the body model runs only every 2nd/3rd picture (the body is predicted in between)
+  // and the extra hand zoom runs on the pictures without the body model -> the work is spread out
   return [{ pose: 1, face: 1, obj: 2, handZoom: 1 },
           { pose: 2, face: 2, obj: 3, handZoom: 2 },
-          { pose: 2, face: 2, obj: 5, handZoom: 3 }][pcLoad() === "min" ? (tier = 2) : pcLoad() === "gentle" ? (tier = Math.max(tier, 1)) : tier];
+          { pose: 3, face: 2, obj: 5, handZoom: 3 },
+          { pose: 3, face: 3, obj: 6, handZoom: 3 }][pcLoad() === "min" ? (tier = Math.max(tier, 2)) : (pcLoad() === "gentle" || IS_HEADSET) ? (tier = Math.max(tier, 1)) : tier];
 }
 
 function loop() {
@@ -777,21 +938,31 @@ function loop() {
     const t = performance.now();
     frameNo++;
     const S = schedule();
+    // slow levels: look for 2 hands instead of 4 -> with 2 hands in view the hand model only follows them
+    // (cheap) instead of searching the whole picture again every frame
+    const wantN = IS_HEADSET || tier >= 2 ? 2 : 4;
+    if (landmarker && landmarker.__n !== wantN && !landmarker.__busy) {
+      landmarker.__busy = true;
+      landmarker.setOptions({ numHands: wantN }).then(() => { landmarker.__n = wantN; }, () => { landmarker.__n = wantN; }).finally(() => { landmarker.__busy = false; });
+    }
     const pix = $("optPixel").checked, wantHands = $("optHands").checked;
     const showBody = $("optBody").checked;
-    const wantFaces = pix || $("optFaceBox").checked || $("optEmotion").checked;
+    const wantFaces = pix || $("optFaceBox").checked || $("optEmotion").checked || fidOn();
     // body model: every frame when its lines are shown, otherwise (only helping hands/faces) less often
     let bodies = lastBodies;
     if ((showBody || wantFaces || wantHands) && poser) {
-      if (showBody || frameNo % S.pose === 0) bodies = lastBodies = smoothBodies(poser.detectForVideo(mlSrc, t).landmarks || []);
+      if (frameNo % S.pose === 0) bodies = lastBodies = smoothBodies(poser.detectForVideo(mlSrc, t).landmarks || []);
+      else if (showBody) bodies = predictBodies(t);
     } else bodies = lastBodies = [];
     const pose = { landmarks: bodies };
-    const res = wantHands ? trackHands(t, bodies, frameNo % S.handZoom === 0) : { landmarks: [], hands: [] };
+    const hz = $("speed").value === "max" ? 6 : S.handZoom;
+    const res = wantHands ? trackHands(t, bodies, frameNo % hz === 1 % hz, frameNo % S.pose === 0 && S.pose > 1) : { landmarks: [], hands: [] };
     // faces: every frame while pixelating (privacy), otherwise every other frame
     let faces = [];
     if (wantFaces) faces = lastFaces = (pix || frameNo % S.face === 0) ? findFaces(bodies, t) : lastFaces;
+    nameFaces(faces, t);
     updateEmoPanel(faces);
-    updateBrb(res, t);
+    updateBrb(holoHolding() ? { landmarks: [], hands: [] } : res, t);      // two hands on a hologram are not the gesture
     // objects: heaviest model -> full picture every few frames, hand zoom in between; boxes glide every frame
     let objs;
     if ($("optObj").checked && objDet) {
@@ -896,7 +1067,7 @@ function vcamSend() {
   createImageBitmap(recCanvas).then(bmp => vcam.worker.postMessage({ t: "frame", bmp, t0, flip: $("optVcamFlip").checked }, [bmp]), () => { vcam.pending = false; });
 }
 vcamConnect();
-const APP_VERSION = "2.0";
+const APP_VERSION = "2.8";
 $("ver").textContent = APP_VERSION;
 // camera check: is the driver there, does Discord/Zoom actually open the camera?
 if (vcam.on) {
@@ -945,10 +1116,16 @@ function draw(res, pose, faces, objs = []) {
   const hands = res.landmarks || [];
   const lw = Math.max(2, W / 320);
   if ($("optPixel").checked) faces.forEach(f => pixelate(f, W, H));
-  if ($("optBox").checked) (pose.landmarks || []).forEach((lm, i) => bodyBox(lm, i, W, H, lw));
+  const hudOn = $("optHud").checked;   // the HUD brings its own brackets instead of the green boxes
+  if ($("optBox").checked && !hudOn) (pose.landmarks || []).forEach((lm, i) => bodyBox(lm, i, W, H, lw));
   if ($("optSkel").checked) (pose.landmarks || []).forEach(lm => drawBody(lm, W, H, lw));
   faces.forEach(f => faceBox(f, W, lw));   // box and/or emotion tag, each with its own switch
   objs.forEach(o => drawObject(o, W, lw));
+
+  // the HUD goes behind the hands, unless its hand effects are wanted (those go on top)
+  if (hudOn && !$("optHudHands").checked) hudDraw(res, pose, faces, W, H);
+
+  if (holoOn() && !xrs.session) holoCam(res, W, H, performance.now());
 
   // Trails: update + fade out slots with no hand
   for (let s = 0; s < 6; s++) {
@@ -979,7 +1156,7 @@ function draw(res, pose, faces, objs = []) {
     const hs = Math.hypot(P[0].x - P[9].x, P[0].y - P[9].y);
     const lw = Math.min(Math.max(hs * 0.035, 1), W / 160);
 
-    if ($("optBox").checked) {
+    if ($("optBox").checked && !(hudOn && $("optHudHands").checked)) {
       const xs = P.map(p => p.x), ys = P.map(p => p.y), pad = hs * 0.25;
       const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, x1 = Math.max(...xs) + pad, y1 = Math.max(...ys) + pad;
       ctx.strokeStyle = "rgba(0,224,138,.8)"; ctx.lineWidth = lw * 0.7; ctx.setLineDash([lw * 4, lw * 3]);
@@ -1025,8 +1202,319 @@ function draw(res, pose, faces, objs = []) {
       ctx.restore();
     }
   });
+  if (hudOn && $("optHudHands").checked) hudDraw(res, pose, faces, W, H);
   if (brb.a > 0.001) drawBrb(W, H);
   drawBrbHint(W, H);
+}
+
+// ---------- Helmet HUD: sci-fi helmet display over the picture ----------
+// Target locks on people (+ distance), hand brackets with palm charge, and a helmet frame
+// (visor edge, compass, radar, power bars). Everything is drawn in screen coordinates so text reads right.
+const HUD_COL = { cyan: [90, 220, 255], gold: [255, 196, 70], red: [255, 84, 70], green: [80, 255, 160] };
+const hud = { bootT: performance.now(), locks: [], nextId: 0, charge: {}, blasts: [], heading: 0, last: 0, xrUp: 0, cv: null, nHands: 0, gest: "", flash: 0 };
+$("optHud").addEventListener("change", () => { if ($("optHud").checked) hud.bootT = performance.now(); });
+const hc = a => { const c = HUD_COL[$("hudColor").value] || HUD_COL.cyan; return `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`; };
+const hudTan = () => Math.tan((xrs.session ? xrVal("xrFov") : 70) * Math.PI / 360);
+const hudFont = (px, w = 700) => `${w} ${Math.round(px)}px ui-monospace, Consolas, "Courier New", monospace`;
+
+// outline around a set of points
+function hull(pts) {
+  const s = [...pts].sort((a, b) => a.x - b.x || a.y - b.y), turn = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = list => { const h = []; for (const p of list) { while (h.length > 1 && turn(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
+  return [...half(s), ...half(s.reverse())];
+}
+function hudDraw(res, pose, faces, W, H) {
+  const now = performance.now(), dt = Math.min(0.2, (now - (hud.last || now)) / 1000); hud.last = now;
+  const boot = Math.min(1, (now - hud.bootT) / 1400);
+  const sx = x => MIRROR ? W - x : x;      // picture x -> screen x
+  const u = Math.max(1, W / 640);
+  ctx.save();
+  if (MIRROR) { ctx.translate(W, 0); ctx.scale(-1, 1); }   // from here on: screen coordinates
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+  const targets = hudTargets(pose, faces, W, H, sx, now);
+  if (!$("optHudHands").checked) for (const lm of res.landmarks || []) {      // leave the hands out: nothing is drawn or darkened there
+    const q = hull(lm.map(p => ({ x: sx(p.x * W), y: p.y * H })));
+    const mx = q.reduce((a, p) => a + p.x, 0) / q.length, my = q.reduce((a, p) => a + p.y, 0) / q.length;
+    ctx.beginPath(); ctx.rect(0, 0, W, H);
+    q.forEach((p, i) => { const x = mx + (p.x - mx) * 1.25, y = my + (p.y - my) * 1.25; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.closePath(); ctx.clip("evenodd");
+  }
+  targets.forEach((t, i) => hudLock(t, i, now, u, boot, W));
+  hudHands(res, W, H, sx, now, u, dt, boot);
+  if ($("optHudFrame").checked && !xrs.session) hudFrame(ctx, W, H, now);   // Quest: the frame moves with your head instead
+  ctx.restore();
+}
+
+// people: head position + distance (shoulder width ~0.38 m, head ~0.16 m)
+function hudTargets(pose, faces, W, H, sx, now) {
+  const T = hudTan(), out = [];
+  for (const b of pose.landmarks || []) {
+    const hp = b.slice(0, 11).filter(vis); if (hp.length < 2) continue;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const p of hp) { x0 = Math.min(x0, p.x * W); x1 = Math.max(x1, p.x * W); y0 = Math.min(y0, p.y * H); y1 = Math.max(y1, p.y * H); }
+    let r = Math.max(x1 - x0, y1 - y0) * 0.75, d = null;
+    if (vis(b[11]) && vis(b[12])) {
+      const sw = Math.hypot(b[11].x - b[12].x, (b[11].y - b[12].y) * H / W);
+      r = Math.max(r, sw * W * 0.3); if (sw > 0.01) d = 0.38 / (sw * 2 * T);
+    }
+    if (d === null) d = 0.16 / (Math.max(x1 - x0, 4) / W * 2 * T);
+    out.push({ x: sx((x0 + x1) / 2), y: (y0 + y1) / 2, r, d });
+  }
+  for (const f of faces) {
+    const c = clip(f, W, H); if (c.w < 4 || c.h < 4) continue;
+    const cx = sx(c.x + c.w / 2), cy = c.y + c.h / 2, r = Math.max(c.w, c.h) * 0.75;
+    const near = out.find(t => Math.hypot(t.x - cx, t.y - cy) < Math.max(t.r, r) * 1.3);
+    if (near) { near.x = cx; near.y = cy; near.r = r; near.name = f.name; continue; }       // the face box is more exact
+    out.push({ x: cx, y: cy, r, name: f.name, d: 0.16 / (c.w / W * 2 * T) });
+  }
+  // same person as last frame -> keep the number (only new people get the lock-on animation)
+  const used = new Set();
+  for (const t of out) {
+    t.r = Math.max(t.r, W * 0.03); t.d = Math.min(20, Math.max(0.3, t.d));
+    let best = null, bd = 1e9;
+    for (const p of hud.locks) {
+      if (used.has(p)) continue;
+      const d = Math.hypot(p.x - t.x, p.y - t.y);
+      if (d < bd && d < Math.max(p.r, t.r) * 2.5) { bd = d; best = p; }
+    }
+    if (best) { used.add(best); t.id = best.id; t.t0 = best.t0; t.r = best.r + (t.r - best.r) * 0.35; t.d = best.d + (t.d - best.d) * 0.2; }
+    else { hud.nextId = hud.nextId % 99 + 1; t.id = hud.nextId; t.t0 = now; }
+    t.nx = t.x / W;
+  }
+  // people that vanish for a moment keep their lock for 0.4 s
+  for (const p of hud.locks) if (!used.has(p)) { p.gone ||= now; if (now - p.gone < 400) out.push(p); }
+  hud.locks = out;
+  return out;
+}
+
+function hudLock(t, i, now, u, boot, W) {
+  const age = (now - t.t0) / 1000, k = Math.min(1, age / 0.5), e = 1 - Math.pow(1 - k, 3);
+  const r = t.r * (1 + (1 - e) * 1.6), a = boot * (0.35 + 0.65 * e) * (t.gone ? 0.4 : 1);
+  ctx.save(); ctx.translate(t.x, t.y);
+  ctx.shadowColor = hc(0.8); ctx.shadowBlur = 6 * u;
+  // outer ring: three rotating arcs
+  ctx.strokeStyle = hc(0.9 * a); ctx.lineWidth = 1.8 * u;
+  ctx.save(); ctx.rotate(now / 1500 + i * 1.3);
+  for (let s = 0; s < 3; s++) { ctx.beginPath(); ctx.arc(0, 0, r * 1.25, s * 2.094, s * 2.094 + 1.25); ctx.stroke(); }
+  ctx.restore();
+  // inner dotted ring, turning the other way
+  ctx.save(); ctx.rotate(-now / 2300); ctx.strokeStyle = hc(0.55 * a); ctx.lineWidth = u;
+  ctx.setLineDash([2 * u, 5 * u]); ctx.beginPath(); ctx.arc(0, 0, r * 1.08, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  // four arrow heads pointing in
+  ctx.fillStyle = hc(0.95 * a);
+  for (let q = 0; q < 4; q++) {
+    ctx.save(); ctx.rotate(q * Math.PI / 2 + Math.PI / 4);
+    ctx.beginPath(); ctx.moveTo(r * 1.4, 0); ctx.lineTo(r * 1.4 + 9 * u, -5 * u); ctx.lineTo(r * 1.4 + 9 * u, 5 * u); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // just locked: a ring flashes outwards
+  if (k >= 1 && age < 0.9) { ctx.strokeStyle = hc((0.9 - age) * 1.6 * boot); ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.arc(0, 0, r * 1.25 * (1 + (age - 0.5) * 0.8), 0, 7); ctx.stroke(); }
+  ctx.restore();
+  // label with a leader line (goes to the left near the right edge)
+  const side = t.x > W * 0.72 ? -1 : 1, c = r * 1.25 * 0.707;
+  const lx = t.x + side * c, ly = t.y - c, ex = lx + side * 20 * u, ey = ly - 16 * u, len = 92 * u;
+  ctx.strokeStyle = hc(0.8 * a); ctx.lineWidth = u;
+  ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(ex, ey); ctx.lineTo(ex + side * len, ey); ctx.stroke();
+  const tx = side > 0 ? ex + 3 * u : ex - len + 3 * u;
+  ctx.save(); ctx.shadowColor = "rgba(0,12,20,.9)"; ctx.shadowBlur = 3 * u;
+  ctx.font = hudFont(10 * u); ctx.fillStyle = hc(a);
+  ctx.fillText(k < 1 ? "ACQUIRING…" : t.name ? t.name.toUpperCase() : `TARGET ${String(t.id).padStart(2, "0")}`, tx, ey - 4 * u);
+  ctx.font = hudFont(9 * u, 600); ctx.fillStyle = hc(0.8 * a);
+  ctx.fillText(`${t.d.toFixed(1)} m · ${k < 1 ? Math.round(e * 100) + " %" : t.gone ? "LOST" : "LOCKED"}`, tx, ey + 11 * u);
+  ctx.restore();
+}
+
+// hands: corner brackets + gesture, open hand charges a glow in the palm, a fist releases it
+function hudHands(res, W, H, sx, now, u, dt, boot) {
+  const hands = res.landmarks || [], seen = new Set();
+  hud.nHands = hands.length; hud.gest = "";
+  if (!$("optHudHands").checked) {                  // hands stay as they are
+    if (hands[0]) hud.gest = gesture(hands[0], extended(hands[0]));
+    hud.charge = {}; hud.blasts = []; hud.flash = 0; return;
+  }
+  hands.forEach((lm, h) => {
+    const P = lm.map(p => ({ x: sx(p.x * W), y: p.y * H }));
+    const hs = Math.hypot(P[0].x - P[9].x, P[0].y - P[9].y); if (hs < 4) return;
+    const ext = extended(lm), n = ext.filter(Boolean).length, g = gesture(lm, ext);
+    if (!hud.gest) hud.gest = g;
+    const slot = res.hands?.[h]?.slot ?? h; seen.add(slot);
+    // brackets
+    const xs = P.map(p => p.x), ys = P.map(p => p.y), pad = hs * 0.3;
+    const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, x1 = Math.max(...xs) + pad, y1 = Math.max(...ys) + pad, L = Math.min(x1 - x0, y1 - y0) * 0.22;
+    ctx.strokeStyle = hc(0.85 * boot); ctx.lineWidth = 1.6 * u; ctx.shadowColor = hc(0.8); ctx.shadowBlur = 5 * u;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0 + L); ctx.lineTo(x0, y0); ctx.lineTo(x0 + L, y0);
+    ctx.moveTo(x1 - L, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + L);
+    ctx.moveTo(x1, y1 - L); ctx.lineTo(x1, y1); ctx.lineTo(x1 - L, y1);
+    ctx.moveTo(x0 + L, y1); ctx.lineTo(x0, y1); ctx.lineTo(x0, y1 - L);
+    ctx.stroke(); ctx.shadowColor = "rgba(0,12,20,.9)"; ctx.shadowBlur = 3 * u;
+    ctx.font = hudFont(Math.min(11 * u, Math.max(8 * u, hs * 0.16)), 600); ctx.fillStyle = hc(0.9 * boot);
+    ctx.fillText(`${handLabel(res, h).replace(/\s*\d+\s*%.*$/, "").toUpperCase()} · ${g.toUpperCase()}`, x0, y1 + 13 * u);
+    ctx.shadowBlur = 0;
+
+    // palm charge
+    if (!$("optHudPalm").checked) return;
+    const pc = [0, 5, 9, 13, 17].reduce((s, i) => ({ x: s.x + P[i].x / 5, y: s.y + P[i].y / 5 }), { x: 0, y: 0 });
+    let ch = hud.charge[slot] || 0;
+    if (n === 5) ch = Math.min(1, ch + dt / 1.2);
+    else if (n === 0 && ch > 0.35) {                  // fist: release
+      hud.blasts.push({ x: pc.x, y: pc.y, t: now, r: hs, p: ch }); hud.flash = Math.max(hud.flash, ch * 0.35); ch = 0;
+    } else ch = Math.max(0, ch - dt / 0.8);
+    hud.charge[slot] = ch;
+    if (ch > 0.02) {
+      const rr = hs * (0.3 + 0.35 * ch) * (1 + Math.sin(now / 70) * 0.05 * ch);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      const gr = ctx.createRadialGradient(pc.x, pc.y, 0, pc.x, pc.y, rr * 2.2);
+      gr.addColorStop(0, `rgba(255,255,255,${0.95 * ch})`); gr.addColorStop(0.25, hc(0.85 * ch)); gr.addColorStop(1, hc(0));
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(pc.x, pc.y, rr * 2.2, 0, 7); ctx.fill();
+      ctx.strokeStyle = hc(0.9 * ch); ctx.lineWidth = 2 * u;
+      ctx.translate(pc.x, pc.y); ctx.rotate(now / 260);
+      for (let s = 0; s < 4; s++) { ctx.beginPath(); ctx.arc(0, 0, rr * 1.35, s * 1.571, s * 1.571 + 0.9 * ch); ctx.stroke(); }
+      ctx.restore();
+      ctx.font = hudFont(9 * u); ctx.fillStyle = hc(0.95);
+      ctx.fillText(ch >= 1 ? "CHARGED – MAKE A FIST" : `CHARGE ${Math.round(ch * 100)} %`, pc.x - rr * 1.4, pc.y - rr * 1.6);
+    }
+  });
+  for (const k in hud.charge) if (!seen.has(+k)) hud.charge[k] = Math.max(0, hud.charge[k] - dt / 0.5);
+  // released charges: an expanding shock ring
+  hud.blasts = hud.blasts.filter(b => now - b.t < 650);
+  for (const b of hud.blasts) {
+    const q = (now - b.t) / 650, rr = b.r * (0.5 + q * 4 * (0.5 + b.p));
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const gr = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, rr);
+    gr.addColorStop(0, `rgba(255,255,255,${(1 - q) * 0.9})`); gr.addColorStop(0.5, hc((1 - q) * 0.6)); gr.addColorStop(1, hc(0));
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(b.x, b.y, rr, 0, 7); ctx.fill();
+    ctx.strokeStyle = hc(1 - q); ctx.lineWidth = 4 * u * (1 - q); ctx.beginPath(); ctx.arc(b.x, b.y, rr * 1.1, 0, 7); ctx.stroke();
+    ctx.restore();
+  }
+  if (hud.flash > 0.01) { ctx.fillStyle = `rgba(255,255,255,${hud.flash})`; ctx.fillRect(0, 0, W, H); hud.flash *= 0.75; }
+}
+
+// the helmet itself: visor edge, compass, info panels, power bars, radar, crosshair
+function hudFrame(c, W, H, now) {
+  const u = W / 640, boot = Math.min(1, (now - hud.bootT) / 1400), xr = !!xrs.session;
+  const shade = !xr || $("optHudHands").checked;    // Quest: no dark edge, it would lie over your real hands
+  c.save(); c.lineCap = "round"; c.lineJoin = "round"; c.textBaseline = "alphabetic"; c.textAlign = "left";
+  // visor: darker edge like the inside of a helmet
+  const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.hypot(W, H) * 0.55);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, `rgba(0,8,14,${(xr ? 0.3 : 0.5) * boot})`);
+  c.fillStyle = vg; if (shade) c.fillRect(0, 0, W, H);
+  const V = [[0.11, 0.035], [0.89, 0.035], [0.975, 0.16], [0.985, 0.74], [0.87, 0.97], [0.13, 0.97], [0.015, 0.74], [0.025, 0.16]];
+  c.beginPath(); c.rect(0, 0, W, H);
+  V.forEach(([x, y], i) => i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H)); c.closePath();
+  c.fillStyle = `rgba(0,5,9,${(xr ? 0.45 : 0.62) * boot})`; if (shade) c.fill("evenodd");
+  c.beginPath(); V.forEach(([x, y], i) => i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H)); c.closePath();
+  c.strokeStyle = hc(0.45 * boot); c.lineWidth = 1.5 * u; c.stroke();
+  c.shadowColor = "rgba(0,12,20,.9)"; c.shadowBlur = 3 * u;   // dark edge: readable on bright pictures too
+
+  // compass strip
+  let want;
+  if (xr && xrs.head) { const m = xrs.head; want = Math.atan2(-m[8], -m[10]) * 180 / Math.PI; }
+  else want = (hud.locks[0] ? (hud.locks[0].nx - 0.5) * 50 : 0) + Math.sin(now / 9000) * 12;
+  let dh = ((want - hud.heading) % 360 + 540) % 360 - 180; hud.heading += dh * 0.1;
+  const hd = (hud.heading % 360 + 360) % 360, cw = W * 0.4 * boot, cx = W / 2, cy = H * 0.085;
+  c.save(); c.beginPath(); c.rect(cx - cw / 2, cy - 16 * u, cw, 34 * u); c.clip();
+  c.strokeStyle = hc(0.8); c.fillStyle = hc(0.9); c.lineWidth = u; c.font = hudFont(8 * u); c.textAlign = "center";
+  const pxDeg = cw / 90;
+  for (let d = Math.floor((hd - 50) / 5) * 5; d <= hd + 50; d += 5) {
+    const x = cx + (d - hd) * pxDeg, dd = (d % 360 + 360) % 360, big = dd % 15 === 0;
+    c.beginPath(); c.moveTo(x, cy); c.lineTo(x, cy - (big ? 7 : 4) * u); c.stroke();
+    if (dd % 45 === 0) c.fillText({ 0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW" }[dd], x, cy + 10 * u);
+  }
+  c.restore();
+  c.strokeStyle = hc(0.6 * boot); c.lineWidth = u;
+  c.beginPath(); c.moveTo(cx - cw / 2, cy + 0.5 * u); c.lineTo(cx + cw / 2, cy + 0.5 * u); c.stroke();
+  c.fillStyle = hc(boot); c.beginPath(); c.moveTo(cx, cy - 9 * u); c.lineTo(cx - 4 * u, cy - 15 * u); c.lineTo(cx + 4 * u, cy - 15 * u); c.closePath(); c.fill();
+  c.font = hudFont(9 * u); c.textAlign = "center"; c.fillText(String(Math.round(hd) % 360).padStart(3, "0") + "°", cx, cy + 24 * u);
+  c.textAlign = "left";
+
+  // left info panel (types itself in while booting)
+  const fps = ($("fps").textContent || "").split(" ")[0] || "–";
+  const maxCh = Math.max(0, ...Object.values(hud.charge));
+  const L = [
+    "SYS ONLINE",
+    new Date().toLocaleTimeString("en-GB"),
+    `FPS  ${fps}`,
+    `TGT  ${String(hud.locks.length).padStart(2, "0")}`,
+    `HND  ${String(hud.nHands).padStart(2, "0")}${hud.gest ? "  " + hud.gest.toUpperCase() : ""}`,
+  ];
+  c.font = hudFont(9 * u, 600);
+  const lx = W * 0.085, ly = H * 0.2;
+  c.fillStyle = hc(0.12 * boot); c.fillRect(lx - 5 * u, ly - 12 * u, 112 * u, L.length * 13 * u + 8 * u);
+  c.fillStyle = hc(0.9 * boot); c.fillRect(lx - 5 * u, ly - 12 * u, 2 * u, L.length * 13 * u + 8 * u);
+  L.forEach((s, i) => c.fillText(s.slice(0, Math.ceil(s.length * Math.min(1, boot * 1.6 - i * 0.12))), lx, ly + i * 13 * u));
+
+  // right: power bar (rises with the palm charge), left: signal bar (camera fps)
+  const bar = (x, label, v) => {
+    const n = 18, top = H * 0.3, hgt = H * 0.4, sh = hgt / n;
+    for (let i = 0; i < n; i++) {
+      const on = i < Math.round(v * n * boot);
+      c.fillStyle = on ? hc(i > n * 0.8 ? 1 : 0.75) : hc(0.15);
+      c.fillRect(x, top + hgt - (i + 1) * sh + sh * 0.2, 10 * u, sh * 0.6);
+    }
+    c.fillStyle = hc(0.9 * boot); c.font = hudFont(8 * u); c.textAlign = "center";
+    c.fillText(label, x + 5 * u, top - 6 * u); c.fillText(Math.round(v * 100) + "%", x + 5 * u, top + hgt + 13 * u); c.textAlign = "left";
+  };
+  const pwr = Math.min(1, 0.72 + Math.sin(now / 3000) * 0.04 + maxCh * 0.28);
+  bar(W * 0.93 - 5 * u, "PWR", pwr);
+  bar(W * 0.04 - 5 * u, "SIG", Math.min(1, (+fps || 0) / 30));
+
+  // radar (bottom left): people in front of you, up to 5 m
+  const rx = W * 0.14, ry = H * 0.8, R = H * 0.1 * boot, fov = (xr ? xrVal("xrFov") : 70) * Math.PI / 180;
+  if (R > 2) {
+    c.fillStyle = "rgba(0,10,16,.45)"; c.beginPath(); c.arc(rx, ry, R, 0, 7); c.fill();
+    c.strokeStyle = hc(0.6); c.lineWidth = u;
+    for (const f of [1, 0.66, 0.33]) { c.beginPath(); c.arc(rx, ry, R * f, 0, 7); c.stroke(); }
+    c.beginPath(); c.moveTo(rx - R, ry); c.lineTo(rx + R, ry); c.moveTo(rx, ry - R); c.lineTo(rx, ry + R); c.stroke();
+    // view cone
+    c.fillStyle = hc(0.12); c.beginPath(); c.moveTo(rx, ry); c.arc(rx, ry, R, -Math.PI / 2 - fov / 2, -Math.PI / 2 + fov / 2); c.closePath(); c.fill();
+    // sweep
+    const sa = (now / 900) % (Math.PI * 2);
+    for (let k = 0; k < 8; k++) {
+      c.fillStyle = hc(0.16 * (1 - k / 8)); c.beginPath(); c.moveTo(rx, ry); c.arc(rx, ry, R, sa - (k + 1) * 0.07, sa - k * 0.07); c.closePath(); c.fill();
+    }
+    for (const t of hud.locks) {
+      const ang = (t.nx - 0.5) * fov, rr = Math.min(1, t.d / 5) * R;
+      const bx = rx + Math.sin(ang) * rr, by = ry - Math.cos(ang) * rr;
+      c.fillStyle = hc(0.95); c.beginPath(); c.arc(bx, by, 3 * u, 0, 7); c.fill();
+      c.strokeStyle = hc(0.5 + 0.5 * Math.sin(now / 150)); c.beginPath(); c.arc(bx, by, 6 * u, 0, 7); c.stroke();
+    }
+    c.fillStyle = hc(0.9); c.font = hudFont(8 * u); c.fillText("RADAR 5 m", rx - R, ry - R - 5 * u);
+  }
+
+  // data lines (bottom right) – just for the look
+  c.font = hudFont(7 * u, 500); c.fillStyle = hc(0.55 * boot);
+  const seed = Math.floor(now / 250);
+  for (let i = 0; i < 5; i++) {
+    let s = "", v = (seed + i * 7919) * 2654435761 >>> 0;
+    for (let j = 0; j < 4; j++) { s += (v >>> 0).toString(16).padStart(8, "0").slice(0, 4).toUpperCase() + " "; v = Math.imul(v ^ (v >>> 13), 1274126177) >>> 0; }
+    c.fillText(s, W * 0.74, H * 0.8 + i * 10 * u);
+  }
+
+  // centre crosshair
+  c.strokeStyle = hc(0.45 * boot); c.lineWidth = u;
+  const g = 6 * u, l = 14 * u;
+  c.beginPath();
+  c.moveTo(W / 2 - l, H / 2); c.lineTo(W / 2 - g, H / 2); c.moveTo(W / 2 + g, H / 2); c.lineTo(W / 2 + l, H / 2);
+  c.moveTo(W / 2, H / 2 - l); c.lineTo(W / 2, H / 2 - g); c.moveTo(W / 2, H / 2 + g); c.lineTo(W / 2, H / 2 + l);
+  c.stroke(); c.beginPath(); c.arc(W / 2, H / 2, 2 * u, 0, 7); c.stroke();
+
+  // bottom status line
+  c.font = hudFont(9 * u); c.textAlign = "center"; c.fillStyle = hc(0.9 * boot);
+  const st = boot < 1 ? "BOOTING HUD …" : maxCh > 0.02 ? (maxCh >= 1 ? "PALM CHARGED – MAKE A FIST TO RELEASE" : `PALM CHARGING ${Math.round(maxCh * 100)} %`)
+           : hud.locks.length ? `${hud.locks.length} TARGET${hud.locks.length > 1 ? "S" : ""} LOCKED` : "SCANNING …";
+  c.fillText(st, W / 2, H * 0.93);
+  // slow scan line
+  c.shadowBlur = 0;
+  const sy = (now / 14) % H; c.fillStyle = hc(0.05); c.fillRect(0, sy, W, 2 * u);
+
+  // boot: progress bar in the middle
+  if (boot < 1) {
+    c.fillStyle = hc(0.25); c.fillRect(W * 0.35, H * 0.56, W * 0.3, 4 * u);
+    c.fillStyle = hc(0.95); c.fillRect(W * 0.35, H * 0.56, W * 0.3 * boot, 4 * u);
+    c.font = hudFont(11 * u); c.fillText("HELMET HUD", W / 2, H * 0.54);
+  }
+  c.restore();
 }
 
 // ---------- Mixed Reality (Meta Quest): everything over the real room ----------
@@ -1045,16 +1533,19 @@ try {
   if (IS_HEADSET && localStorage.getItem("set:model") === null) $("model").value = "lite";
   if (IS_HEADSET && localStorage.getItem("set:camFps") === null) $("camFps").value = "30";
   if (IS_HEADSET && localStorage.getItem("set:objModel") === null) $("objModel").value = "efficientdet_lite0";
+  if (IS_HEADSET && localStorage.getItem("set:optObj") === null) $("optObj").checked = false;
 } catch {}
 (async () => {
   const ok = navigator.xr && await navigator.xr.isSessionSupported("immersive-ar").catch(() => false);
   if (!ok) return;
+  xrs.ok = true;
   $("xrbtn").hidden = false; $("xrCard").hidden = false;
+  // headset: the big start button goes straight into the full view through the front cameras
+  if (IS_HEADSET) { $("bigstart").textContent = "▶ Start – see through the cameras"; xrGateShow(true); }
 })();
 $("xrbtn").addEventListener("click", async () => {
   if (xrs.session) { xrs.session.end(); return; }
-  try { await xrStart(await navigator.xr.requestSession("immersive-ar", { optionalFeatures: ["hand-tracking", "local-floor"] })); }
-  catch (err) { alertNote("Mixed Reality could not start: " + err.message); }
+  xrGo();
 });
 
 function xrHeadAt(t) {
@@ -1063,7 +1554,20 @@ function xrHeadAt(t) {
   return best ? best.m : null;
 }
 function xrCapture() { return xrs.session ? xrHeadAt(performance.now() - xrVal("xrLat")) : null; }
-function xrDrawn(pose) { xrs.ovPose = pose; xrs.ver++; }
+function xrDrawn(pose) {
+  xrs.ovPose = pose; xrs.ver++;
+  if (!xrs.session) return;
+  // distance of the nearest person from shoulder width (~0.38 m) -> both eyes see the lines at that depth
+  const tx = Math.tan(xrVal("xrFov") * Math.PI / 360);
+  let best = null;
+  for (const b of lastBodies || []) {
+    if (!vis(b[11]) || !vis(b[12])) continue;
+    const sw = Math.hypot(b[11].x - b[12].x, (b[11].y - b[12].y) * canvas.height / canvas.width);
+    if (sw > 0.01) { const d = 0.38 / (sw * 2 * tx); if (best === null || d < best) best = d; }
+  }
+  const want = Math.min(6, Math.max(0.7, best ?? 2.5));
+  xrs.depth += (want - xrs.depth) * 0.15;
+}
 
 // 4x4 helpers (column-major)
 const m4mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let v = 0; for (let k = 0; k < 4; k++) v += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = v; } return o; };
@@ -1115,15 +1619,21 @@ async function xrStart(session) {
     xrs.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, xrs.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 0, 1, 1, -1, 0, 1, 1, -1, 1, 0, 0, 0, 1, 1, 0, 1, 0]), gl.STATIC_DRAW);
     xrs.lines = gl.createBuffer();
-    xrs.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, xrs.tex);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    xrs.tex = xrTex(gl); xrs.hudTex = xrTex(gl); xrs.stTex = xrTex(gl); xrs.menuTex = xrTex(gl); xrs.btnTex = xrTex(gl);
+    xrUpload(gl, xrs.btnTex, xrBtnPicture());
   }
   await xrs.gl.makeXRCompatible?.();
   session.updateRenderState({ baseLayer: new XRWebGLLayer(session, xrs.gl) });
   xrs.ref = await session.requestReferenceSpace("local").catch(() => session.requestReferenceSpace("viewer"));
-  xrs.hist = []; xrs.texVer = -1; xrs.ovPose = null;
+  xrs.hist = []; xrs.texVer = -1; xrs.ovPose = null; xrs.depth = 2.5; xrBtn.pos = null;
+  if (xrs.stCv) xrs.stCv.dataset.t = "";
+  xrMenu.open = false; document.body.classList.remove("xrmenu");
+  session.addEventListener("selectstart", xrSelectStart);
+  session.addEventListener("selectend", xrSelectEnd);
   session.addEventListener("end", () => {
     xrs.session = null; xrHandPts = [];
+    xrMenu.open = false; document.body.classList.remove("xrmenu");
+    xrGateShow(true);
     $("xrbtn").textContent = "Mixed Reality";
     if (xrs.wasMirror) setMirror(true);
     if (running) nextFrame(loop);
@@ -1137,43 +1647,222 @@ const XR_CHAINS = ["thumb", "index-finger", "middle-finger", "ring-finger", "pin
                 : ["wrist", f + "-metacarpal", f + "-phalanx-proximal", f + "-phalanx-intermediate", f + "-phalanx-distal", f + "-tip"]);
 const XR_COLS = FINGERS.map(f => [1, 3, 5].map(i => parseInt(f.color.slice(i, i + 2), 16) / 255));
 
+// a texture for each flat thing we show in the headset
+function xrTex(gl) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t;
+}
+function xrUpload(gl, tex, src) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }
+// rigid part of a pose matrix -> {pos, x, y, z axes}
+const m4frame = m => ({ p: [m[12], m[13], m[14]], x: [m[0], m[1], m[2]], y: [m[4], m[5], m[6]], z: [m[8], m[9], m[10]] });
+// pose that stands at p and faces the point "look" (turned only left/right, stays upright)
+function m4facing(p, look) {
+  let zx = look[0] - p[0], zz = look[2] - p[2];      // front side (+z) towards "look"
+  const l = Math.hypot(zx, zz) || 1; zx /= l; zz /= l;
+  return new Float32Array([zz, 0, -zx, 0, 0, 1, 0, 0, zx, 0, zz, 0, p[0], p[1], p[2], 1]);
+}
+// ray (from a controller or a pinching hand) against a flat panel -> u, v in 0..1 or null
+function xrHit(rayM, panelM, w, h) {
+  const r = m4frame(rayM), P = m4frame(panelM);
+  const o = r.p, d = [-r.z[0], -r.z[1], -r.z[2]];
+  const rel = [o[0] - P.p[0], o[1] - P.p[1], o[2] - P.p[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const oz = dot(rel, P.z), dz = dot(d, P.z);
+  if (Math.abs(dz) < 1e-5) return null;
+  const t = -oz / dz; if (t <= 0) return null;
+  const hx = dot(rel, P.x) + t * dot(d, P.x), hy = dot(rel, P.y) + t * dot(d, P.y);
+  const u = hx / w + 0.5, v = 0.5 - hy / h;
+  return u >= 0 && u <= 1 && v >= 0 && v <= 1 ? { u, v, t, at: [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t], from: o } : null;
+}
+
+// ---------- the menu in the headset: your real menu (Live / Options / Record / Camera) ----------
+// The side panel of the page is drawn into a picture and shown as a panel in the room.
+// Point at it and click (trigger, or pinch with your hand); drag or use a stick to scroll.
+const xrMenu = { open: false, M: null, cv: null, busy: false, dirty: true, last: 0, w: 0.36, h: 0.6, drag: null, css: null, pending: false };
+const MENU_W = 440, MENU_H = 660, MENU_TOP = 56;     // panel size in page pixels (top strip = our own buttons)
+function xrMenuToggle(head) {
+  xrMenu.open = !xrMenu.open;
+  document.body.classList.toggle("xrmenu", xrMenu.open);
+  if (xrMenu.open) {
+    // in front of you, a little below eye height, facing you
+    const H = m4frame(head), fx = -H.z[0], fz = -H.z[2], l = Math.hypot(fx, fz) || 1;
+    const p = [H.p[0] + fx / l * 0.62, H.p[1] - 0.1, H.p[2] + fz / l * 0.62];
+    xrMenu.M = m4facing(p, H.p); xrMenu.dirty = true;
+  }
+}
+function xrMenuCss() {
+  if (!xrMenu.css) xrMenu.css = [...document.querySelectorAll("style")].map(st => st.textContent).join("\n");
+  return xrMenu.css;
+}
+// draw the page's side panel into a picture (SVG foreignObject), with our top strip
+async function xrMenuRender() {
+  if (xrMenu.busy) { xrMenu.pending = true; return; }
+  xrMenu.busy = true; xrMenu.dirty = false;
+  try {
+    const aside = document.querySelector("aside"), panes = aside.querySelector(".panes");
+    const clone = aside.cloneNode(true);
+    // copy what is switched on / typed in (not part of the HTML by itself)
+    const src = aside.querySelectorAll("input, select, textarea"), dst = clone.querySelectorAll("input, select, textarea");
+    src.forEach((el, i) => {
+      const c = dst[i]; if (!c) return;
+      if (el.type === "checkbox" || el.type === "radio") { if (el.checked) c.setAttribute("checked", ""); else c.removeAttribute("checked"); }
+      else if (el.tagName === "SELECT") [...el.options].forEach((o, k) => { if (o.selected) c.options[k].setAttribute("selected", ""); else c.options[k].removeAttribute("selected"); });
+      else c.setAttribute("value", el.value);
+    });
+    clone.querySelectorAll("canvas, video, script").forEach(n => n.remove());
+    clone.setAttribute("style", `position:static;width:${MENU_W}px;height:${MENU_H - MENU_TOP}px;max-height:none;margin:0;display:flex;flex-direction:column;overflow:hidden`);
+    const cp = clone.querySelector(".panes");
+    if (cp) { cp.style.overflow = "hidden"; const inner = cp.querySelector(".pane.on"); if (inner) inner.style.marginTop = -panes.scrollTop + "px"; }
+    const html = new XMLSerializer().serializeToString(clone);
+    const S = 2;   // drawn at double size: sharp text in the headset
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${MENU_W * S}" height="${(MENU_H - MENU_TOP) * S}"><foreignObject width="${MENU_W}" height="${MENU_H - MENU_TOP}" transform="scale(${S})"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${MENU_W}px;height:${MENU_H - MENU_TOP}px;background:#0b1511;color:#e6f2ee;font:14px/1.5 Inter,system-ui,sans-serif"><style>${xrMenuCss()}</style>${html}</div></foreignObject></svg>`;
+    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await img.decode();
+    const cv = xrMenu.cv ||= document.createElement("canvas"); cv.width = MENU_W * S; cv.height = MENU_H * S;
+    const c = cv.getContext("2d");
+    c.fillStyle = "#0b1511"; c.fillRect(0, 0, cv.width, cv.height);
+    // top strip: our own buttons
+    c.fillStyle = "#0f1d18"; c.fillRect(0, 0, cv.width, MENU_TOP * S);
+    c.font = `700 ${20 * S}px Inter, system-ui, sans-serif`; c.textBaseline = "middle"; c.fillStyle = "#e6f2ee";
+    c.fillText("≡ Menu", 14 * S, MENU_TOP / 2 * S);
+    const btn = (x, w, txt, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x * S, 9 * S, w * S, (MENU_TOP - 18) * S, 9 * S); c.fill(); c.fillStyle = "#04130c"; c.font = `700 ${14 * S}px Inter, system-ui, sans-serif`; c.textAlign = "center"; c.fillText(txt, (x + w / 2) * S, MENU_TOP / 2 * S); c.textAlign = "left"; };
+    btn(MENU_W - 150, 82, "Leave view", "#ffb35c");
+    btn(MENU_W - 60, 50, "✕", "#00e08a");
+    c.drawImage(img, 0, MENU_TOP * S);
+    // scroll bar
+    const total = panes.scrollHeight, view = panes.clientHeight || 1;
+    if (total > view + 4) {
+      const top = MENU_TOP + 44, hgt = MENU_H - top - 8, bh = Math.max(30, hgt * view / total), by = top + (hgt - bh) * panes.scrollTop / (total - view);
+      c.fillStyle = "rgba(255,255,255,.25)"; c.fillRect((MENU_W - 6) * S, by * S, 4 * S, bh * S);
+    }
+    xrMenu.ready = true; xrMenu.texDirty = true;
+  } catch (e) { console.warn("menu picture", e); }
+  xrMenu.busy = false; xrMenu.last = performance.now();
+  if (xrMenu.pending) { xrMenu.pending = false; xrMenu.dirty = true; }
+}
+// a click on the panel at u, v -> the same as clicking the page there
+function xrMenuClick(u, v) {
+  const x = u * MENU_W, y = v * MENU_H;
+  if (y < MENU_TOP) {                                  // our top strip
+    if (x > MENU_W - 60) xrMenuToggle(null);
+    else if (x > MENU_W - 150 && x < MENU_W - 68) xrs.session?.end();
+    return;
+  }
+  const r = document.querySelector("aside").getBoundingClientRect();
+  const px = r.left + x * r.width / MENU_W, py = r.top + (y - MENU_TOP) * r.height / (MENU_H - MENU_TOP);
+  const aside = document.querySelector("aside");
+  const el = document.elementsFromPoint(px, py).find(n => aside.contains(n)); if (!el) return;   // ignore anything lying on top
+  const t = el.closest("input, select, button, summary, label, [data-tab], a");
+  if (!t) return;
+  const cycle = sel => { const n = sel.options.length; if (!n) return; let i = sel.selectedIndex; do { i = (i + 1) % n; } while (sel.options[i].disabled && i !== sel.selectedIndex); sel.selectedIndex = i; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); };
+  const range = inp => { const rr = inp.getBoundingClientRect(), f = Math.min(1, Math.max(0, (px - rr.left) / rr.width)); inp.value = +inp.min + f * (+inp.max - +inp.min); inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); };
+  if (t.tagName === "SELECT") cycle(t);
+  else if (t.tagName === "INPUT" && t.type === "range") range(t);
+  else if (t.tagName === "LABEL") {
+    const c = t.control || t.querySelector("input, select");
+    if (c?.tagName === "SELECT") cycle(c); else if (c?.type === "range") range(c); else c?.click();
+  }
+  else t.click();
+  xrMenu.dirty = true;
+  setTimeout(() => { xrMenu.dirty = true; }, 250);     // things that change a moment later
+}
+function xrMenuScroll(dy) {
+  const panes = document.querySelector("aside .panes"); if (!panes) return;
+  const before = panes.scrollTop; panes.scrollTop = Math.max(0, before + dy);
+  if (panes.scrollTop !== before) xrMenu.dirty = true;
+}
+
+// the small ≡ button that floats at the lower left of your view
+const xrBtn = { M: null, cv: null, w: 0.075, h: 0.075 };
+function xrBtnPicture() {
+  const c = xrBtn.cv = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d");
+  g.fillStyle = "rgba(8,20,15,.8)"; g.beginPath(); g.roundRect(4, 4, 120, 120, 28); g.fill();
+  g.strokeStyle = "#00e08a"; g.lineWidth = 6; g.stroke();
+  g.fillStyle = "#e6f2ee"; for (const y of [40, 62, 84]) g.fillRect(32, y - 4, 64, 9);
+  return c;
+}
+
 function xrFrame(t, frame) {
   const s = frame.session; s.requestAnimationFrame(xrFrame);
   const gl = xrs.gl, layer = s.renderState.baseLayer, vp = frame.getViewerPose(xrs.ref);
   if (!vp) return;
-  const now = performance.now();
-  xrs.hist.push({ t: now, m: new Float32Array(vp.transform.matrix) });
+  const now = performance.now(), headM = new Float32Array(vp.transform.matrix);
+  xrs.head = headM;
+  xrs.hist.push({ t: now, m: headM });
   while (xrs.hist.length && xrs.hist[0].t < now - 1000) xrs.hist.shift();
-  xrControllers(s, now);
+  xrControllers(s, now, frame);
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
+  const quads = [];     // [texture, model matrix]
 
-  // the tracker picture (all lines / boxes / labels), where the camera looked
+  // 1) the tracker picture (all lines / boxes / labels), where the camera looked
   const head = xrs.ovPose || xrHeadAt(now - xrVal("xrLat"));
-  let model = null;
   if (head && running && canvas.width) {
     if (xrs.texVer !== xrs.ver || now < xrs.msgUntil + 100) {
       let src = canvas;
-      if (now < xrs.msgUntil) {             // line-up values / messages on top
+      if (now < xrs.msgUntil) {             // messages on top
         xrs.msgCv ||= document.createElement("canvas");
         const m = xrs.msgCv, mc = m.getContext("2d"); m.width = canvas.width; m.height = canvas.height;
         mc.drawImage(canvas, 0, 0);
         mc.font = `700 ${Math.round(m.width / 32)}px Inter, system-ui, sans-serif`; mc.textAlign = "center"; mc.textBaseline = "middle";
-        mc.fillStyle = "rgba(0,0,0,.65)"; mc.fillRect(m.width * 0.2, m.height * 0.44, m.width * 0.6, m.height * 0.12);
-        mc.fillStyle = "#fff"; mc.fillText(xrs.msg, m.width / 2, m.height / 2); src = m;
+        mc.fillStyle = "rgba(0,0,0,.65)"; mc.fillRect(m.width * 0.12, m.height * 0.44, m.width * 0.76, m.height * 0.12);
+        mc.fillStyle = "#fff"; mc.fillText(xrs.msg.length > 60 ? xrs.msg.slice(0, 59) + "…" : xrs.msg, m.width / 2, m.height / 2); src = m;
       }
-      gl.bindTexture(gl.TEXTURE_2D, xrs.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); xrs.texVer = xrs.ver;
+      xrUpload(gl, xrs.tex, src); xrs.texVer = xrs.ver;
     }
-    const D = 3, hw = D * Math.tan(xrVal("xrFov") * Math.PI / 360), hh = hw * canvas.height / canvas.width;
-    model = m4mul(xrCamFrame(head), m4trs(0, 0, -D, hw, hh));
+    // how far away to show it: where the people are (both eyes then agree), else 2.5 m
+    const D = xrs.depth, hw = D * Math.tan(xrVal("xrFov") * Math.PI / 360), hh = hw * canvas.height / canvas.width;
+    quads.push([xrs.tex, m4mul(xrCamFrame(head), m4trs(0, 0, -D, hw, hh))]);
+  } else {
+    // 2) still starting: a status panel in front of you
+    const txt = !running ? ($("msg").textContent.trim().split("\n")[0] || "Starting …") : "Waiting for the camera …";
+    xrs.stCv ||= document.createElement("canvas");
+    const c = xrs.stCv, cc = c.getContext("2d");
+    if (c.dataset.t !== txt) {
+      c.width = 1024; c.height = 160; c.dataset.t = txt;
+      cc.fillStyle = "rgba(8,18,14,.85)"; cc.fillRect(0, 0, 1024, 160);
+      cc.fillStyle = "#e6f2ee"; cc.font = "600 44px Inter, system-ui, sans-serif"; cc.textAlign = "center"; cc.textBaseline = "middle";
+      cc.fillText(txt.length > 46 ? txt.slice(0, 45) + "…" : txt, 512, 80);
+      xrUpload(gl, xrs.stTex, c);
+    }
+    quads.push([xrs.stTex, m4mul(headM, m4trs(0, -0.1, -1.5, 0.5, 0.078))]);
   }
+  // 2b) Helmet HUD frame: fixed to your head
+  if (running && $("optHud").checked && $("optHudFrame").checked) {
+    if (now - hud.xrUp > 50) {
+      hud.xrUp = now; hud.cv ||= document.createElement("canvas");
+      const c = hud.cv; if (c.width !== 1280) { c.width = 1280; c.height = 720; }
+      const cc = c.getContext("2d"); cc.clearRect(0, 0, 1280, 720); hudFrame(cc, 1280, 720, now);
+      xrUpload(gl, xrs.hudTex, c);
+    }
+    quads.push([xrs.hudTex, m4mul(headM, m4trs(0, 0, -1.2, 0.95, 0.534))]);
+  }
+  // 3) the ≡ button: follows your view slowly, lower left
+  {
+    const want = m4mul(headM, m4trs(-0.2, -0.2, -0.62, 1, 1));
+    const H = m4frame(headM), wp = [want[12], want[13], want[14]];
+    if (!xrBtn.pos) xrBtn.pos = wp;
+    for (let k = 0; k < 3; k++) xrBtn.pos[k] += (wp[k] - xrBtn.pos[k]) * 0.12;
+    xrBtn.M = m4facing(xrBtn.pos, H.p);
+    const hov = xrs.hover?.btn ? 1.15 : 1;
+    quads.push([xrs.btnTex, m4mul(xrBtn.M, m4trs(0, 0, 0, xrBtn.w / 2 * hov, xrBtn.h / 2 * hov))]);
+  }
+  // 4) the menu panel
+  if (xrMenu.open) {
+    if (xrMenu.dirty || now - xrMenu.last > 1000) xrMenuRender();
+    if (xrMenu.texDirty) { xrUpload(gl, xrs.menuTex, xrMenu.cv); xrMenu.texDirty = false; }
+    if (xrMenu.ready) quads.push([xrs.menuTex, m4mul(xrMenu.M, m4trs(0, 0, 0, xrMenu.w / 2, xrMenu.h / 2))]);
+  }
+
   // your own hands (Quest hand tracking): thin colored bones, fingers like on the PC
-  const tri = [], pts = [];
+  const tri = [], pts = [], eye = vp.transform.position;
   if ($("optXrHands").checked && $("optHands").checked) for (const src of s.inputSources) {
     if (!src.hand) continue;
+    if (armHas(src.handedness)) { const j = src.hand.get("middle-finger-metacarpal"), jp = j && frame.getJointPose(j, xrs.ref); if (jp) pts.push({ x: jp.transform.position.x, y: jp.transform.position.y, z: jp.transform.position.z }); continue; }   // the armor covers it
     XR_CHAINS.forEach((chain, fi) => {
       let prev = null;
       for (const name of chain) {
@@ -1181,60 +1870,111 @@ function xrFrame(t, frame) {
         if (!jp) { prev = null; continue; }
         const p = jp.transform.position;
         if (name === "middle-finger-metacarpal") pts.push({ x: p.x, y: p.y, z: p.z });
-        if (prev) xrBone(tri, prev, p, XR_COLS[fi], vp.transform.position);
+        if (prev) xrBone(tri, prev, p, XR_COLS[fi], eye);
         prev = p;
       }
     });
   }
   xrHandPts = pts;
+  // pointer rays (only while they point at the menu or the ≡ button)
+  for (const h of Object.values(xrs.rays || {})) if (h.hit) {
+    const a = { x: h.hit.from[0], y: h.hit.from[1], z: h.hit.from[2] }, b = { x: h.hit.at[0], y: h.hit.at[1], z: h.hit.at[2] };
+    xrBone(tri, a, b, [0.85, 0.95, 0.9], eye, 0.0012);
+    const d = 0.008;
+    xrBone(tri, { x: b.x - d, y: b.y, z: b.z }, { x: b.x + d, y: b.y, z: b.z }, [0, 0.88, 0.54], eye, 0.004);
+  }
+
+  if (holoOn()) holoXR(s, frame, headM, now); else holo.list = null;
+  if (armOn()) armXR(s, frame, headM, now); else { arm.draws = []; arm.fx = []; }
   for (const view of vp.views) {
     const v = layer.getViewport(view); gl.viewport(v.x, v.y, v.width, v.height);
-    if (model) {
-      gl.useProgram(xrs.prog);
-      gl.uniformMatrix4fv(gl.getUniformLocation(xrs.prog, "P"), false, view.projectionMatrix);
-      gl.uniformMatrix4fv(gl.getUniformLocation(xrs.prog, "V"), false, view.transform.inverse.matrix);
-      gl.uniformMatrix4fv(gl.getUniformLocation(xrs.prog, "M"), false, model);
-      gl.bindBuffer(gl.ARRAY_BUFFER, xrs.quad);
-      const ap = gl.getAttribLocation(xrs.prog, "p"), au = gl.getAttribLocation(xrs.prog, "uv");
-      gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 20, 0);
-      gl.enableVertexAttribArray(au); gl.vertexAttribPointer(au, 2, gl.FLOAT, false, 20, 12);
-      gl.bindTexture(gl.TEXTURE_2D, xrs.tex);
+    armXRDraw(gl, view, now);
+    holoXRDraw(gl, view, now);
+    gl.useProgram(xrs.prog);
+    gl.uniformMatrix4fv(gl.getUniformLocation(xrs.prog, "P"), false, view.projectionMatrix);
+    gl.uniformMatrix4fv(gl.getUniformLocation(xrs.prog, "V"), false, view.transform.inverse.matrix);
+    gl.bindBuffer(gl.ARRAY_BUFFER, xrs.quad);
+    const ap = gl.getAttribLocation(xrs.prog, "p"), au = gl.getAttribLocation(xrs.prog, "uv");
+    gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(au); gl.vertexAttribPointer(au, 2, gl.FLOAT, false, 20, 12);
+    for (const [tex, M] of quads) {
+      gl.uniformMatrix4fv(gl.getUniformLocation(xrs.prog, "M"), false, M);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.disableVertexAttribArray(au);
     }
+    gl.disableVertexAttribArray(au);
     if (tri.length) {
       gl.useProgram(xrs.lprog);
       gl.uniformMatrix4fv(gl.getUniformLocation(xrs.lprog, "P"), false, view.projectionMatrix);
       gl.uniformMatrix4fv(gl.getUniformLocation(xrs.lprog, "V"), false, view.transform.inverse.matrix);
       gl.bindBuffer(gl.ARRAY_BUFFER, xrs.lines); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(tri), gl.STREAM_DRAW);
-      const ap = gl.getAttribLocation(xrs.lprog, "p"), ac = gl.getAttribLocation(xrs.lprog, "col");
-      gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 3, gl.FLOAT, false, 24, 0);
+      const ap2 = gl.getAttribLocation(xrs.lprog, "p"), ac = gl.getAttribLocation(xrs.lprog, "col");
+      gl.enableVertexAttribArray(ap2); gl.vertexAttribPointer(ap2, 3, gl.FLOAT, false, 24, 0);
       gl.enableVertexAttribArray(ac); gl.vertexAttribPointer(ac, 3, gl.FLOAT, false, 24, 12);
       gl.drawArrays(gl.TRIANGLES, 0, tri.length / 6);
       gl.disableVertexAttribArray(ac);
     }
   }
-  xrs.dbg = { frames: (xrs.dbg?.frames || 0) + 1, quad: !!model, verts: tri.length / 6 };
+  xrs.dbg = { frames: (xrs.dbg?.frames || 0) + 1, quads: quads.length, menu: xrMenu.open, verts: tri.length / 6 };
 }
-function xrBone(out, a, b, col, eye) {
+function xrBone(out, a, b, col, eye, w = 0.0035) {
   const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
   const ex = (a.x + b.x) / 2 - eye.x, ey = (a.y + b.y) / 2 - eye.y, ez = (a.z + b.z) / 2 - eye.z;
   let sx = dy * ez - dz * ey, sy = dz * ex - dx * ez, sz = dx * ey - dy * ex;
-  const l = Math.hypot(sx, sy, sz) || 1, w = 0.0035; sx *= w / l; sy *= w / l; sz *= w / l;
+  const l = Math.hypot(sx, sy, sz) || 1; sx *= w / l; sy *= w / l; sz *= w / l;
   const A1 = [a.x - sx, a.y - sy, a.z - sz], A2 = [a.x + sx, a.y + sy, a.z + sz], B1 = [b.x - sx, b.y - sy, b.z - sz], B2 = [b.x + sx, b.y + sy, b.z + sz];
   for (const p of [A1, A2, B1, A2, B2, B1]) out.push(p[0], p[1], p[2], col[0], col[1], col[2]);
 }
-// controllers: sticks line the picture up, A = record, B = leave
-function xrControllers(s, now) {
+// what every pointer (controller ray or pinch ray of a hand) is pointing at
+function xrPoint(frame, src) {
+  const pose = frame.getPose(src.targetRaySpace, xrs.ref); if (!pose) return null;
+  const m = pose.transform.matrix;
+  const menu = xrMenu.open && xrMenu.ready ? xrHit(m, xrMenu.M, xrMenu.w, xrMenu.h) : null;
+  const btn = xrBtn.M ? xrHit(m, xrBtn.M, xrBtn.w * 1.3, xrBtn.h * 1.3) : null;
+  if (menu && (!btn || menu.t <= btn.t)) return { menu: true, ...menu };
+  if (btn) return { btn: true, ...btn };
+  return null;
+}
+function xrSelectStart(e) {
+  const h = xrPoint(e.frame, e.inputSource);
+  xrs.press ||= new Map();
+  xrs.press.set(e.inputSource, h ? { ...h, scroll0: document.querySelector("aside .panes")?.scrollTop || 0, moved: 0 } : null);
+}
+function xrSelectEnd(e) {
+  const p = xrs.press?.get(e.inputSource); xrs.press?.delete(e.inputSource);
+  if (!p || performance.now() - (holo.block[e.inputSource.handedness] || -1e9) < 350) return;    // this pinch held a hologram
+  if (p.btn) { xrMenuToggle(xrs.head); return; }
+  if (p.menu && p.moved < 0.025) xrMenuClick(p.u, p.v);
+}
+// controllers: X / Y / ≡ (left) = menu, sticks line the picture up (or scroll the menu), A = record, B = leave
+function xrControllers(s, now, frame) {
   let changed = false;
   const nudge = (id, d) => { const el = $(id); el.value = Math.min(+el.max, Math.max(+el.min, +el.value + d)); changed = true; };
+  xrs.rays = {}; xrs.hover = {};
   for (const src of s.inputSources) {
+    // pointing (controllers and hands)
+    const h = xrPoint(frame, src);
+    xrs.rays[src.handedness + (src.hand ? "h" : "c")] = { hit: h };
+    if (h?.btn) xrs.hover.btn = true;
+    const pr = xrs.press?.get(src);
+    if (pr?.menu && h?.menu) {                      // dragging on the menu = scrolling
+      const dv = pr.v - h.v; pr.moved = Math.max(pr.moved, Math.abs(dv));
+      if (pr.moved >= 0.025) { const panes = document.querySelector("aside .panes"); const want = pr.scroll0 + dv * MENU_H * 1.4; if (Math.abs(panes.scrollTop - want) > 2) { panes.scrollTop = Math.max(0, want); xrMenu.dirty = now - xrMenu.last > 90 || xrMenu.dirty; } }
+    }
     const gp = src.gamepad; if (!gp || src.hand) continue;
     const dz = v => Math.abs(v) > 0.25 ? v : 0, ax = dz(gp.axes[2] || 0), ay = dz(gp.axes[3] || 0);
     const press = i => { const k = src.handedness + i, p = !!gp.buttons[i]?.pressed, was = xrs.lastBtn[k]; xrs.lastBtn[k] = p; return p && !was; };
-    if (src.handedness === "left") { if (ax) nudge("xrYaw", ax * 0.04); if (ay) nudge("xrPitch", -ay * 0.04); }
+    if (src.handedness === "left") {
+      // menu: X, Y, or any extra button the browser gives us (the ≡ button, if it is passed on)
+      let menuBtn = press(4) || press(5);
+      for (let i = 7; i < gp.buttons.length; i++) if (press(i)) menuBtn = true;
+      if (menuBtn) xrMenuToggle(xrs.head);
+      if (xrMenu.open) { if (ay && now - (xrMenu.lastScroll || 0) > 30) { xrMenuScroll(ay * 22); xrMenu.lastScroll = now; } }
+      else { if (ax) nudge("xrYaw", ax * 0.04); if (ay) nudge("xrPitch", -ay * 0.04); }
+    }
     if (src.handedness === "right") {
-      if (ay) nudge("xrFov", -ay * 0.08); if (ax) nudge("xrLat", ax * 1.5);
+      if (xrMenu.open) { if (ay && now - (xrMenu.lastScroll || 0) > 30) { xrMenuScroll(ay * 22); xrMenu.lastScroll = now; } }
+      else { if (ay) nudge("xrFov", -ay * 0.08); if (ax) nudge("xrLat", ax * 1.5); }
       if (press(4)) { $("rec").click(); xrs.msg = recorder ? "● Recording" : "Recording saved"; xrs.msgUntil = now + 1500; }
       if (press(5)) { s.end(); return; }
     }
@@ -1439,6 +2179,8 @@ function findFaces(bodies, t) {
       pts = pts.map(p => ({ x: c.x + (p.x - c.x) * 1.12, y: c.y + (p.y - c.y) * 1.12 }));   // small safety margin
       pts = smoothFace(pts, c);
       const f = { pts, ...bounds(pts), c };
+      const M = (i, j) => ({ x: (lm[i].x + lm[j].x) / 2 * W, y: (lm[i].y + lm[j].y) / 2 * H });
+      f.k = { a: M(33, 133), b: M(362, 263), m: M(61, 291) };     // eyes + mouth: for recognising saved faces
       const bs = r.faceBlendshapes?.[i]?.categories;
       if (bs) f.emo = smoothEmotion(c, emotionScores(bs), Math.hypot(f.w, f.h));
       found.push(f);
@@ -1506,23 +2248,23 @@ function pixelate(f, W, H) {
 function faceBox(f, W, lw) {
   const c = clip(f, W, canvas.height); if (c.w < 4 || c.h < 4) return;
   const showBox = $("optFaceBox").checked, emo = $("optEmotion").checked && f.emo && !f.age ? topEmotion(f.emo) : null;
-  if (!showBox && !emo) return;
-  const col = emo ? EMO[emo.key].color : "#ff4d4d";
-  if (showBox) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.strokeRect(c.x, c.y, c.w, c.h); }
+  if (!showBox && !emo && !f.name) return;
+  const col = f.name ? nameCol(f.name) : emo ? EMO[emo.key].color : "#ff4d4d";
+  if (showBox || f.name) { ctx.strokeStyle = col; ctx.lineWidth = f.name ? lw * 1.6 : lw; ctx.strokeRect(c.x, c.y, c.w, c.h); }
   // tag above the box: emotion (or just "Gesicht")
   const fs = Math.round(Math.max(13, Math.min(W / 45, c.w * 0.16)));
-  const label = emo ? `${EMO[emo.key].name} ${Math.round(emo.p * 100)}%` : "Face";
+  const label = f.name ? f.name + (emo ? ` · ${EMO[emo.key].name}` : "") : emo ? `${EMO[emo.key].name} ${Math.round(emo.p * 100)}%` : "Face";
   ctx.save();
   ctx.font = `700 ${fs}px Inter, sans-serif`;
   const tw = ctx.measureText(label).width + fs * 0.9, th = fs * 1.55;
   const ty = Math.max(0, c.y - th - lw);
   if (MIRROR) ctx.scale(-1, 1);
   const mid = c.x + c.w / 2, tx = (MIRROR ? -mid : mid) - tw / 2;   // centred above the face
-  if (emo) {
+  if (emo || f.name) {
     ctx.fillStyle = col; ctx.fillRect(tx, ty, tw, th);
     ctx.fillStyle = "#000"; ctx.textBaseline = "middle"; ctx.fillText(label, tx + fs * 0.45, ty + th / 2);
     // confidence bar under the text
-    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(tx, ty + th - 3, tw * emo.p, 3);
+    if (emo) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(tx, ty + th - 3, tw * emo.p, 3); }
   } else {
     ctx.fillStyle = col; ctx.textBaseline = "bottom"; ctx.fillText(label, tx + fs * 0.45, c.y - lw * 2);
   }
@@ -1600,10 +2342,11 @@ function bodyBox(lm, i, W, H, lw) {
   const pad = Math.max(lw * 4, shw * 0.12);
   const x = Math.max(0, b.x - pad), y = Math.max(0, b.y - pad - shw * 0.3);   // extra room above for top of head
   const w = Math.min(W, b.x + b.w + pad) - x, h = Math.min(H, b.y + b.h + pad) - y;
-  ctx.strokeStyle = "#00e08a"; ctx.lineWidth = lw * 1.2; ctx.strokeRect(x, y, w, h);
+  const who = bodyName(lm), col = who ? nameCol(who) : "#00e08a";
+  ctx.strokeStyle = col; ctx.lineWidth = lw * 1.2; ctx.strokeRect(x, y, w, h);
   ctx.save(); if (MIRROR) ctx.scale(-1, 1);
-  ctx.font = `600 ${Math.round(W / 50)}px Inter, sans-serif`; ctx.fillStyle = "#00e08a";
-  ctx.fillText(`Body ${i + 1}`, (MIRROR ? -(x + w) : x) + lw * 2, y + Math.round(W / 50) + lw * 2);
+  ctx.font = `600 ${Math.round(W / 50)}px Inter, sans-serif`; ctx.fillStyle = col;
+  ctx.fillText(who || `Body ${i + 1}`, (MIRROR ? -(x + w) : x) + lw * 2, y + Math.round(W / 50) + lw * 2);
   ctx.restore();
 }
 
@@ -1620,6 +2363,14 @@ const NOFACE = i => i > 10;   // landmarks 0–10 are the face: never drawn
 // Smoothing: each body keeps its slot (matched by hip position), points are
 // blended with the previous frame so lines don't jitter.
 let smooth = [];
+// body between two runs of the body model: last position + speed × time (at most 120 ms ahead)
+function predictBodies(t) {
+  return lastBodies.map(b => {
+    if (!b.v || !b.t) return b;
+    const dt = Math.min(120, t - b.t) * 0.8;
+    return b.map((p, i) => ({ ...p, x: p.x + b.v[i].x * dt, y: p.y + b.v[i].y * dt }));
+  });
+}
 function smoothBodies(bodies) {
   if (!$("optSmooth").checked) { smooth = []; return bodies; }
   const hip = b => ({ x: (b[23].x + b[24].x) / 2, y: (b[23].y + b[24].y) / 2 });
@@ -1639,7 +2390,10 @@ function smoothBodies(bodies) {
       const q = f[i].filter(p, t);
       return { x: q.x, y: q.y, z: p.z, visibility: p.visibility };
     });
-    pts.f = f; pts.miss = 0;
+    pts.f = f; pts.miss = 0; pts.t = t;
+    // speed of every point -> lets the body be predicted on pictures where the model doesn't run
+    const prev = best >= 0 ? smooth[best] : null, dt = prev?.t ? t - prev.t : 0;
+    pts.v = prev && dt > 5 && dt < 400 ? pts.map((p, i) => ({ x: (p.x - prev[i].x) / dt, y: (p.y - prev[i].y) / dt })) : null;
     out.push(pts);
   }
   // a body that vanished for a moment stays for 4 frames
@@ -1742,7 +2496,7 @@ zoomCanvas.width = zoomCanvas.height = 256;
 let handTracks = [];
 const handScan = { n: 0, tile: 0 };
 
-function trackHands(t, bodies, zoomNow = true) {
+function trackHands(t, bodies, zoomNow = true, busy = false) {
   const W = canvas.width, H = canvas.height;
   const full = landmarker.detectForVideo(mlSrc, t);
   let found = (full.landmarks || []).map((lm, i) => {
@@ -1755,12 +2509,15 @@ function trackHands(t, bodies, zoomNow = true) {
 
   // zoom search: cut out an area, enlarge it, look again with the second hand model
   let crops = 0;
-  const maxCrops = zoomNow ? { normal: 3, gentle: 2, min: 1 }[pcLoad()] : 1;
+  // busy: the body model already ran on this picture -> only the cheapest zoom (lost-hand rescue) on slow levels
+  const maxF = $("speed").value === "max";   // "Maximum FPS": fewer zoom searches (small far-away hands are found less)
+  const maxCrops = maxF && busy ? 0 : IS_HEADSET || maxF ? 1 : zoomNow ? { normal: 3, gentle: 2, min: 1 }[pcLoad()] : 1;
   const zoomFind = (cx, cy, size) => {
     if (!zoomHands || crops >= maxCrops) return null;
     size = Math.min(Math.max(size, 64), W, H);
     const x0 = Math.min(Math.max(cx - size / 2, 0), W - size), y0 = Math.min(Math.max(cy - size / 2, 0), H - size);
-    zctx.drawImage(mlSrc, x0, y0, size, size, 0, 0, 256, 256);
+    const k = mlK();
+    zctx.drawImage(mlSrc, x0 * k, y0 * k, size * k, size * k, 0, 0, 256, 256);
     crops++;
     const r = zoomHands.detect(zoomCanvas), hs = r.handedness || r.handednesses || [];
     const all = (r.landmarks || []).map((lm, i) => ({ lm: lm.map(p => ({ x: (x0 + p.x * size) / W, y: (y0 + p.y * size) / H, z: p.z * size / W })),
@@ -1783,7 +2540,7 @@ function trackHands(t, bodies, zoomNow = true) {
   }
   // 2) far-away / small hands: refine the fingers from an enlarged cut-out
   if (zoomNow) for (const f of found) {
-    if (f.zoom || handSize(f.lm) > H * 0.11) continue;
+    if (IS_HEADSET || f.zoom || handSize(f.lm) > H * 0.11) continue;
     const b = box(f.lm), z = zoomFind(b.cx, b.cy, b.s * 2.2);
     if (z && near(z.lm, b.cx, b.cy, b.s * 0.8)) { f.lm = z.lm; f.score = Math.max(f.score, z.score); f.zoom = true; }
   }
@@ -1799,7 +2556,7 @@ function trackHands(t, bodies, zoomNow = true) {
   // 4) sweep: every few frames look at one of 6 close-up tiles of the picture -> finds
   //    small / far-away hands the full-picture search misses; once found they are
   //    followed by the rescue above every frame
-  if (zoomHands && pcLoad() !== "min" && crops < maxCrops + 1 && ++handScan.n % [2, 3, 6][tier] === 0) {
+  if (zoomHands && !IS_HEADSET && pcLoad() !== "min" && !busy && !maxF && crops < maxCrops + 1 && ++handScan.n % [2, 3, 6, 6][tier] === 0) {
     const ts = Math.round(Math.min(W, H) * 0.62), i = handScan.tile++ % 6;
     const cx = [ts / 2, W / 2, W - ts / 2][i % 3], cy = i < 3 ? ts / 2 : H - ts / 2;
     crops = Math.min(crops, maxCrops - 1);
@@ -2042,7 +2799,22 @@ function takeShot() {
 
 function alertNote(t) { $("micNote").textContent = t; toast(t, true); }
 
-$("bigstart").addEventListener("click", () => $("start").click());
+$("bigstart").addEventListener("click", () => { if (IS_HEADSET && xrs.ok) xrGo(); else $("start").click(); });
+// headset: a full-screen start page; one tap anywhere -> the camera view
+function xrGateShow(on) { if (IS_HEADSET && xrs.ok) $("xrGate").hidden = !on; }
+$("xrGate").addEventListener("click", e => { if (e.target.id === "xrStay") { xrGateShow(false); return; } xrGo(); });
+function xrGo() {
+  xrGateShow(false);
+  // the headset view must be requested right in the tap, the camera + AI start inside it
+  navigator.xr.requestSession("immersive-ar", { optionalFeatures: ["hand-tracking", "local-floor"] })
+    .then(async session => {
+      await xrStart(session);
+      if (!running) await start();
+      if (!running) setTimeout(() => xrs.session?.end(), 6000);   // error text stays visible a moment, then back to the page
+      if (running) { xrs.msg = "Ready · controllers: B = leave"; xrs.msgUntil = performance.now() + 2500; }
+    })
+    .catch(err => { alertNote("Mixed Reality could not start: " + err.message); if (!running) $("start").click(); });
+}
 $("rec").addEventListener("click", () => recorder ? stopRec() : startRec().catch(e => { recorder = null; alertNote("Recording error: " + (e.message || e)); }));
 $("shot").addEventListener("click", takeShot);
 
@@ -2088,6 +2860,8 @@ addEventListener("keydown", e => {
   if (document.body.classList.contains("cam") && /^(Escape|k|K)$/.test(e.key)) { camView(false); return; }
   if (e.key === "m" || e.key === "M") { setMirror(!MIRROR); return; }
   if (e.key === "x" || e.key === "X") { brb.on = !brb.on; return; }
+  if (e.key === "u" || e.key === "U") { $("optHud").checked = !$("optHud").checked; $("optHud").dispatchEvent(new Event("change", { bubbles: true })); return; }
+  if (/^[1-7]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) { holoSpawn(HOLO_LIST[e.key - 1]); return; }
   if (e.key === "v" || e.key === "V") { fullView(!document.body.classList.contains("fs")); return; }
   if ((e.key === "h" || e.key === "H") && document.body.classList.contains("fs")) { togglePanel(); return; }
   if (e.key === "Escape" && document.body.classList.contains("fs")) { fullView(false); return; }
@@ -2129,6 +2903,912 @@ async function toggleMic() {
   }
 }
 $("mic").addEventListener("click", toggleMic);
+
+// ---------- Save faces by name: "save face name … Tom" -> box with the name around that person ----------
+// The model turns a face into 128 numbers (no photo is stored). Everything runs and stays in this
+// browser; only faces that were saved here can get a name, everybody else stays "Face".
+const FACE_LIB = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/";
+// eyes + mouth -> middle, size and tilt of the cut-out the model expects
+function align(a, b, m) {
+  const size = (Math.hypot(a.x - m.x, a.y - m.y) + Math.hypot(b.x - m.x, b.y - m.y)) / 2 / 0.45, roll = Math.atan2(b.y - a.y, b.x - a.x), down = size * 0.07;
+  return { x: (a.x + b.x + m.x) / 3 - Math.sin(roll) * down, y: (a.y + b.y + m.y) / 3 + Math.cos(roll) * down, size, roll };
+}
+const FACE_WORKER = align.toString() + `
+let net = null, api = null;
+const cv = new OffscreenCanvas(150, 150), cx = cv.getContext("2d", { willReadFrequently: true });
+onmessage = async e => {
+  const m = e.data;
+  if (m.t === "load") {
+    try {
+      importScripts(m.base + "dist/face-api.js"); api = faceapi;
+      const f = (...a) => fetch(...a), None = class {};
+      api.env.setEnv({ Canvas: OffscreenCanvas, CanvasRenderingContext2D: OffscreenCanvasRenderingContext2D, Image: None, ImageData, Video: None,
+        createCanvasElement: () => new OffscreenCanvas(1, 1), createImageElement: () => new None(), createVideoElement: () => new None(), fetch: f, readFile: () => { throw new Error("no files"); } });
+      let ok = false;
+      try { ok = await api.tf.setBackend("webgl"); } catch {}
+      if (!ok) await api.tf.setBackend("cpu");
+      await api.tf.ready();
+      net = api.nets.faceRecognitionNet;
+      await Promise.all([net, api.nets.tinyFaceDetector, api.nets.faceLandmark68Net].map(n => n.loadFromUri(m.base + "model")));
+      postMessage({ t: "ready", backend: api.tf.getBackend() });
+    } catch (err) { postMessage({ t: "error", msg: String((err && err.message) || err) }); }
+    return;
+  }
+  // turn the face upright and cut it out the way the model was trained
+  let d = null;
+  try {
+    let { ox, oy, size, roll } = m, found = true;
+    if (m.far) {                       // only the rough head position is known: find the face and its eyes/mouth first
+      const N = 224, zc = new OffscreenCanvas(N, N), k = m.bmp.width / N;
+      zc.getContext("2d").drawImage(m.bmp, 0, 0, N, N);
+      const hit = (await api.nets.tinyFaceDetector.locateFaces(zc, new api.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })))
+        .sort((p, q) => q.score - p.score)[0];
+      found = !!hit;
+      if (hit) {
+        const B = hit.box, fw = Math.max(B.width, B.height), bx = B.x + B.width / 2 - fw / 2, by = B.y + B.height / 2 - fw / 2;
+        const fc = new OffscreenCanvas(112, 112); fc.getContext("2d").drawImage(zc, bx, by, fw, fw, 0, 0, 112, 112);
+        const L = await api.nets.faceLandmark68Net.detectLandmarks(fc), q = fw / 112 * k;
+        const c = v => ({ x: bx * k + v.reduce((a, p) => a + p.x, 0) / v.length * q, y: by * k + v.reduce((a, p) => a + p.y, 0) / v.length * q });
+        ({ x: ox, y: oy, size, roll } = align(c(L.getLeftEye()), c(L.getRightEye()), c(L.getMouth())));
+      }
+    }
+    if (!found) { m.bmp.close(); postMessage({ t: "face", id: m.id, d: null }); return; }
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, 150, 150);
+    cx.translate(75, 75); cx.rotate(-roll); cx.scale(150 / size, 150 / size);
+    cx.drawImage(m.bmp, -ox, -oy);
+    const x = api.tf.browser.fromPixels(cx.getImageData(0, 0, 150, 150));
+    d = Array.from(await net.computeFaceDescriptor(x)); x.dispose();
+  } catch (err) { postMessage({ t: "fail", msg: String((err && err.message) || err) }); }
+  m.bmp.close();
+  postMessage({ t: "face", id: m.id, d });
+};`;
+const SAME_FACE = 0.54;         // distance below this = same person (smaller = stricter)
+const NAME_COL = ["#36c6ff", "#ffb35c", "#c58bff", "#ff7ac0", "#7dff8a", "#ffe45c", "#ff8a6b", "#6be8e0"];
+const fid = { list: [], tracks: [], nextId: 1, worker: null, state: "", busy: false, last: 0, enrol: null };
+try { fid.list = JSON.parse(localStorage.getItem("faces") || "[]").filter(p => p && p.name && Array.isArray(p.d)); } catch {}
+
+const fidOn = () => $("optFaceId").checked && (fid.list.length > 0 || !!fid.enrol);
+const nameCol = n => NAME_COL[Math.max(0, fid.list.findIndex(p => p.name === n)) % NAME_COL.length];
+const fDist = (a, b) => { let s = 0; for (let i = 0; i < 128; i++) s += (a[i] - b[i]) ** 2; return Math.sqrt(s); };
+// how well a face fits a saved person: average of the 2 closest saved pictures
+const personDist = (p, d) => { const v = p.d.map(x => fDist(x, d)).sort((a, b) => a - b); return v.length > 1 ? (v[0] + v[1]) / 2 : v[0]; };
+
+function fidLoad() {
+  if (fid.state) return;
+  fid.state = "loading";
+  fid.worker = new Worker(URL.createObjectURL(new Blob([FACE_WORKER], { type: "text/javascript" })));
+  const failed = msg => { fid.state = ""; fid.busy = false; fid.retryAt = performance.now() + 15000; fid.worker?.terminate(); fid.worker = null; console.warn("face names:", msg); if (fid.enrol) { fid.enrol = null; toast("Could not load the face recognition – check the internet connection", true); } };
+  fid.worker.onerror = e => failed(e.message);
+  fid.worker.onmessage = e => {
+    const m = e.data;
+    if (m.t === "ready") { fid.state = "ready"; fid.backend = m.backend; }
+    else if (m.t === "error") failed(m.msg);
+    else if (m.t === "fail") console.warn("face names:", m.msg);
+    else if (m.t === "face") { fid.busy = false; fidResult(m.id, m.d); }
+  };
+  fid.worker.postMessage({ t: "load", base: new URL(FACE_LIB, location.href).href });
+}
+
+// called for every new set of faces: follow them, give them their name, send one to the model now and then
+function nameFaces(faces, now) {
+  if (!fidOn()) { fid.tracks = []; return; }
+  if (!fid.state && !(now < fid.retryAt)) fidLoad();
+  const used = new Set();
+  for (const f of faces) {
+    let best = null, bd = Infinity;
+    for (const t of fid.tracks) {
+      if (used.has(t)) continue;
+      const q = Math.hypot(t.x - f.x - f.w / 2, t.y - f.y - f.h / 2);
+      if (q < bd && q < Math.max(t.w, f.w) * 0.8) { bd = q; best = t; }
+    }
+    if (!best) { if (f.age) continue; best = { id: fid.nextId++, name: null, votes: [], checked: 0 }; fid.tracks.push(best); }
+    used.add(best);
+    best.x = f.x + f.w / 2; best.y = f.y + f.h / 2; best.w = f.w; best.seen = now; best.k = f.age ? null : f.k || { far: Math.max(f.w, f.h) * 2 };
+    f.name = best.name;
+  }
+  for (const t of fid.tracks) if (!used.has(t)) t.k = null;
+  fid.tracks = fid.tracks.filter(t => now - t.seen < 1500);
+
+  const E = fid.enrol;
+  if (E) {
+    if (now > E.until) { fid.enrol = null; toast(`No clear face for “${E.name}” – look at the camera, come closer and try again`, true); fidUi(); return; }
+    if (!E.id || !fid.tracks.some(t => t.id === E.id)) {        // the biggest face in the picture is the one that gets saved
+      const big = fid.tracks.filter(t => t.k && t.w >= 40).sort((a, b) => b.w - a.w)[0];
+      E.id = big?.id || 0; E.d = [];
+    }
+  }
+  if (fid.state !== "ready" || fid.busy) return;
+  const slow = pcLoad() === "min" ? 2 : 1;
+  let t = null;
+  if (E) { if (now - fid.last > 220) t = fid.tracks.find(q => q.id === E.id && q.k); }
+  else if (now - fid.last > 150 * slow) t = fid.tracks.filter(q => q.k && q.w >= 28 && now - q.checked > (q.name ? 1500 : 500) * slow).sort((a, b) => a.checked - b.checked)[0];
+  if (t) fidSend(t, now);
+}
+
+function fidSend(t, now) {
+  // close face: eyes and mouth are known. Far away (only the body model sees the head): a bigger cut-out, the worker looks closer
+  const A = t.k.far ? { x: t.x, y: t.y, size: t.k.far, roll: 0 } : align(t.k.a, t.k.b, t.k.m);
+  if (!(A.size > 8)) return;
+  const far = !!t.k.far;
+  const S = Math.ceil(A.size * (t.k.far ? 1 : 1.45)), x0 = Math.round(A.x - S / 2), y0 = Math.round(A.y - S / 2);   // extra room for turning it upright
+  fid.busy = true; fid.last = t.checked = now;
+  createImageBitmap(video, x0, y0, S, S)
+    .then(bmp => fid.worker.postMessage({ t: "face", id: t.id, bmp, far, ox: A.x - x0, oy: A.y - y0, size: A.size, roll: A.roll }, [bmp]))
+    .catch(() => { fid.busy = false; });
+}
+
+function fidResult(id, desc) {
+  const t = fid.tracks.find(q => q.id === id);
+  if (!t || !desc || desc.length !== 128) return;
+  const E = fid.enrol;
+  if (E) {
+    if (E.id !== id) return;
+    if (E.d.length && Math.min(...E.d.map(x => fDist(x, desc))) > SAME_FACE) { E.d = []; return; }   // somebody else walked in: start again
+    E.d.push(desc.map(v => +v.toFixed(4)));
+    if (E.d.length < 5) { $("faceNote").textContent = `Saving “${E.name}” … ${E.d.length}/5`; return; }
+    let p = fid.list.find(q => q.name.toLowerCase() === E.name.toLowerCase());
+    // same person again: learn more pictures. Different person with that name: replace
+    if (p) p.d = personDist(p, E.d[0]) < 0.6 ? [...p.d, ...E.d].slice(-15) : E.d;
+    else fid.list.push(p = { name: E.name, d: E.d });
+    fid.enrol = null; t.name = p.name; t.votes = [p.name, p.name, p.name];
+    fidStore(); fidUi(); toast(`Saved: ${p.name}`);
+    return;
+  }
+  const r = fid.list.map(p => ({ n: p.name, q: personDist(p, desc) })).sort((x, y) => x.q - y.q);
+  // clearly under the limit, and not nearly the same for two different people
+  const hit = r[0] && r[0].q < SAME_FACE && (!r[1] || r[1].q - r[0].q > 0.04) ? r[0].n : "";
+  t.dist = r[0]?.q; t.votes = [...t.votes, hit].slice(-3);
+  if (hit && t.votes.filter(v => v === hit).length >= 2) t.name = hit;         // 2 of the last 3 checks agree
+  else if (t.votes.length === 3 && !t.votes.includes(t.name)) t.name = null;
+}
+
+function fidStore() { try { localStorage.setItem("faces", JSON.stringify(fid.list)); } catch { toast("Could not store the face (browser storage is full or blocked)", true); } }
+function fidSave(name) {
+  name = cleanName(name);
+  if (!name) { toast("Please say or type a name", true); return; }
+  if (!running) { toast("Start the camera first", true); return; }
+  if (!$("optFaceId").checked) { $("optFaceId").checked = true; $("optFaceId").dispatchEvent(new Event("change", { bubbles: true })); }
+  fid.enrol = { name, id: 0, d: [], until: performance.now() + (fid.state === "ready" ? 12000 : 40000) };
+  $("faceNote").textContent = `Saving “${name}” …`;
+  toast(`Saving ${name} – look at the camera`);
+}
+function fidDelete(name) {
+  const n = fid.list.length; fid.list = fid.list.filter(p => p.name.toLowerCase() !== name.toLowerCase());
+  if (fid.list.length === n) { toast(`No saved face called “${name}”`, true); return; }
+  fid.tracks.forEach(t => { t.name = null; t.votes = []; }); lastFaces.forEach(f => { f.name = null; }); heldFaces.forEach(f => { f.name = null; });
+  fidStore(); fidUi(); toast(`Deleted: ${name}`);
+}
+function fidUi() {
+  $("faceNote").textContent = fid.list.length ? "" : "No faces saved yet.";
+  $("faceList").replaceChildren(...fid.list.map(p => {
+    const row = document.createElement("div"), n = document.createElement("span"), b = document.createElement("button");
+    row.className = "facerow"; n.textContent = p.name; n.style.color = nameCol(p.name);
+    b.className = "ghost"; b.type = "button"; b.textContent = "Delete"; b.setAttribute("aria-label", "Delete " + p.name);
+    b.addEventListener("click", () => fidDelete(p.name));
+    row.append(n, b); return row;
+  }));
+}
+$("faceSave").addEventListener("click", () => { fidSave($("faceName").value); $("faceName").value = ""; });
+$("faceName").addEventListener("keydown", e => { if (e.key === "Enter") $("faceSave").click(); });
+// headset: letters to click (there is no keyboard inside the camera view)
+if (IS_HEADSET) {
+  $("faceKeys").hidden = false;
+  for (const k of [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "⌫"]) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.textContent = k;
+    b.addEventListener("click", () => { const i = $("faceName"); i.value = k === "⌫" ? i.value.slice(0, -1) : (i.value + (i.value ? k.toLowerCase() : k)).slice(0, 24); });
+    $("faceKeys").append(b);
+  }
+}
+fidUi();
+
+// the name of the person a body belongs to (face around the nose)
+function bodyName(lm) {
+  const x = lm[0].x * canvas.width, y = lm[0].y * canvas.height;
+  return lastFaces.find(f => f.name && x > f.x && x < f.x + f.w && y > f.y && y < f.y + f.h)?.name || null;
+}
+
+// ---------- Voice commands ----------
+// "save face name Tom"  /  "save face name" … "Tom"  /  "delete face Tom"   (German: "Gesicht speichern Tom", "Gesicht löschen Tom")
+const cap = s => s.replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+function cleanName(s) {
+  s = String(s || "").normalize("NFC").replace(/[^\p{L}\p{N}\s'-]/gu, " ").replace(/\s+/g, " ").trim();
+  s = s.replace(/^(?:(?:the|my|his|her|their|der|mein|sein|ihr)\s+)?(?:named|names|name|called)(?:\s+(?:is|ist))?(?:\s+|$)/i, "").replace(/^(?:it's|it is|is|as|called|this is|das ist|ist|als|von|namens)\s+/i, "");
+  s = s.split(/\s+(?:and|please|then|thanks|okay|und|bitte|danke)(?:\s|$)/i)[0];
+  return cap(s.split(" ").slice(0, 2).join(" ").slice(0, 24).trim());
+}
+function parseVoice(text) {
+  const s = String(text).replace(/[.,!?:;"“”]/g, " ").replace(/\s+/g, " ").trim();
+  let m = s.match(/(?:^|\s)(?:delete|remove|forget)\s+(?:the\s+)?(?:face|phase)(?:\s+(.*))?$/i) || s.match(/(?:^|\s)gesicht\s+(?:löschen|vergessen)(?:\s+(.*))?$/i) || s.match(/(?:^|\s)(?:lösche|vergiss)\s+(?:das\s+)?gesicht(?:\s+(.*))?$/i);
+  if (m) return { cmd: "delete", name: cleanName(m[1]) };
+  m = s.match(/(?:^|\s)(?:save|safe|saved|saves)\s+(?:the\s+|this\s+|my\s+|a\s+)?(?:face|phase|faces|facename)(?:\s+(.*))?$/i) || s.match(/(?:^|\s)gesicht\s+(?:speichern|sichern)(?:\s+(.*))?$/i) || s.match(/(?:^|\s)(?:speicher|speichere|speichern)\s+(?:das\s+|dieses\s+)?gesicht(?:\s+(.*))?$/i);
+  if (m) return { cmd: "save", name: cleanName(m[1]) };
+  return null;
+}
+const voice = { rec: null, wait: 0, fails: 0 };
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function voiceHeard(alts) {
+  const now = performance.now();
+  $("voiceNote").textContent = `Heard: “${alts[0].trim()}”`;
+  for (const a of alts) {
+    const c = parseVoice(a); if (!c) continue;
+    if (c.name) { voice.wait = 0; c.cmd === "save" ? fidSave(c.name) : fidDelete(c.name); }
+    else { voice.wait = now + 10000; voice.cmd = c.cmd; toast(c.cmd === "save" ? "Save face – now say the name" : "Delete face – now say the name"); }
+    return;
+  }
+  if (now >= voice.wait && alts.some(holoVoice)) return;
+  if (now < voice.wait) {                                       // the name came as its own sentence
+    voice.wait = 0;
+    if (/^\s*(cancel|stop|never ?mind|abbrechen|stopp)\W*$/i.test(alts[0])) { toast("Cancelled"); return; }
+    const n = cleanName(alts[0]); if (n) voice.cmd === "delete" ? fidDelete(n) : fidSave(n);
+  }
+}
+function voiceOff(msg) {
+  $("optVoice").checked = false; $("optVoice").dispatchEvent(new Event("change", { bubbles: true }));
+  $("voiceNote").textContent = msg; toast(msg, true);
+}
+function voiceSync() {
+  const old = voice.rec; voice.rec = null; voice.wait = 0;
+  if (old) { old.onend = old.onresult = old.onerror = null; try { old.abort(); } catch {} }
+  if (!SpeechRec || !$("optVoice").checked) { if (SpeechRec) $("voiceNote").textContent = "Voice command is off."; return; }
+  const r = voice.rec = new SpeechRec();
+  r.lang = $("voiceLang").value; r.continuous = true; r.interimResults = false; r.maxAlternatives = 3;
+  r.onstart = () => { $("voiceNote").textContent = "Listening – say “save face name” and then the name."; };
+  r.onresult = e => { voice.fails = 0; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) voiceHeard([...e.results[i]].map(a => a.transcript)); };
+  r.onerror = e => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") voiceOff("Voice command: the microphone is blocked for this page");
+    else if (e.error === "audio-capture") voiceOff("Voice command: no microphone found");
+    else if (e.error === "network" || e.error === "language-not-supported") { voice.fails++; if (voice.fails >= 4) voiceOff("Voice command: speech recognition doesn’t work in this browser – use Chrome or Edge, or type the name"); }
+  };
+  // the browser stops listening after a while: start again
+  r.onend = () => setTimeout(() => { if (voice.rec === r) try { r.start(); } catch {} }, 300 + voice.fails * 1500);
+  try { r.start(); } catch (e) { voiceOff("Voice command: " + (e.message || e)); }
+}
+if (!SpeechRec) { $("optVoice").checked = false; $("optVoice").disabled = true; $("voiceNote").textContent = "This browser has no speech recognition – type the name below."; }
+$("optVoice").addEventListener("change", () => { voice.fails = 0; voiceSync(); });
+$("voiceLang").addEventListener("change", voiceSync);
+voiceSync();
+
+// ---------- Holograms: shapes you can grab, turn, stretch and throw ----------
+// PC: the shapes float in front of the camera (metres, x right, y down, z away from the camera).
+// Quest: they stand in the real room (metres, y up). Both use the same grab / stretch / throw code.
+const HOLO_KINDS = { cube: "Cube", sphere: "Sphere", pyramid: "Pyramid", cylinder: "Cylinder", ring: "Ring", diamond: "Diamond", star: "Star" };
+const HOLO_COL = { cyan: [90, 220, 255], gold: [255, 196, 70], red: [255, 84, 70], green: [80, 255, 160], purple: [190, 130, 255] };
+const holo = { items: [], hands: {}, space: "cam", last: 0, n: 0, block: {}, used: false, shelf: null, head: null };
+const HOLO_MAX = 12, HOLO_MIN_S = 0.012, HOLO_MAX_S = 1.2;
+
+// small vector / 3x3 matrix helpers (a matrix is its 3 columns)
+const vAdd = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], vSub = (a, b) => vAdd(a, b, -1), vMul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], vLen = a => Math.hypot(a[0], a[1], a[2]), vNorm = a => vMul(a, 1 / (vLen(a) || 1));
+const vCross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const m3v = (M, v) => vAdd(vAdd(vMul(M[0], v[0]), M[1], v[1]), M[2], v[2]);
+const m3Tv = (M, v) => [vDot(M[0], v), vDot(M[1], v), vDot(M[2], v)];
+const m3mul = (A, B) => B.map(c => m3v(A, c)), m3TA = (A, B) => B.map(c => m3Tv(A, c));
+const m3clean = M => { const x = vNorm(M[0]), y = vNorm(vSub(M[1], vMul(x, vDot(x, M[1])))); return [x, y, vCross(x, y)]; };
+const m3rot = (ax, a) => { const [x, y, z] = vNorm(ax), c = Math.cos(a), s = Math.sin(a), t = 1 - c; return [[t * x * x + c, t * x * y + s * z, t * x * z - s * y], [t * x * y - s * z, t * y * y + c, t * y * z + s * x], [t * x * z + s * y, t * y * z - s * x, t * z * z + c]]; };
+const m3between = (a, b) => { const c = vCross(a, b), l = vLen(c); return l < 1e-5 ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : m3rot(c, Math.atan2(l, vDot(a, b))); };
+
+// shapes: all built by turning an outline around the y axis; about 2 units wide
+function holoLathe(prof, n, { phase = 0, closed = false, caps = false, stepM = 1, stepR = 1, mod = null, flat = false } = {}) {
+  const v = [], f = [], e = [], m = prof.length;
+  for (const [r, y] of prof) for (let i = 0; i < n; i++) { const a = phase + i / n * Math.PI * 2, q = r * (mod ? mod(i) : 1); v.push(flat ? [q * Math.sin(a), q * Math.cos(a), y] : [q * Math.sin(a), y, q * Math.cos(a)]); }
+  const id = (j, i) => (j % m) * n + i % n;
+  for (let j = 0; j < (closed ? m : m - 1); j++) for (let i = 0; i < n; i++) f.push([id(j, i), id(j, i + 1), id(j + 1, i + 1), id(j + 1, i)]);
+  if (caps) for (const j of [0, m - 1]) if (prof[j][0] > 0) f.push(Array.from({ length: n }, (_, i) => id(j, i)));
+  for (let j = 0; j < m; j += stepR) if (prof[j][0] > 0) for (let i = 0; i < n; i++) e.push([id(j, i), id(j, i + 1)]);
+  for (let i = 0; i < n; i += stepM) for (let j = 0; j < (closed ? m : m - 1); j++) e.push([id(j, i), id(j + 1, i)]);
+  return { v, f, e };
+}
+const R2 = Math.SQRT2, circ = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const HOLO_MESH = {
+  cube: holoLathe([[R2, -1], [R2, 1]], 4, { phase: Math.PI / 4, caps: true }),
+  pyramid: holoLathe([[R2, -1], [0, 1]], 4, { phase: Math.PI / 4, caps: true }),
+  cylinder: holoLathe([[1, -1], [1, 1]], 20, { caps: true, stepM: 5 }),
+  sphere: holoLathe(circ(9, i => [i % 8 ? Math.sin(i / 8 * Math.PI) : 0, -Math.cos(i / 8 * Math.PI)]), 16, { stepM: 2 }),
+  ring: holoLathe(circ(8, i => [0.72 + 0.28 * Math.cos(i / 4 * Math.PI), 0.28 * Math.sin(i / 4 * Math.PI)]), 20, { closed: true, stepM: 2, stepR: 2, flat: true }),
+  diamond: holoLathe([[0, -1.1], [0.95, 0.3], [0.6, 0.75]], 8, { caps: true }),
+  star: holoLathe([[1.1, -0.28], [1.1, 0.28]], 10, { caps: true, mod: i => i % 2 ? 0.45 : 1, flat: true }),
+};
+const holoRgb = o => HOLO_COL[$("holoColor").value] || Object.values(HOLO_COL)[o.id % 5];
+const holoOn = () => $("optHolo").checked;
+const holoHolding = () => holo.items.some(o => o.hold.length);
+
+function holoAdd(kind, p, s = 0.06) {
+  while (holo.items.length >= HOLO_MAX) { const i = holo.items.findIndex(o => !o.hold.length); if (i < 0) return null; holo.items.splice(i, 1); }
+  const up = holo.space === "cam" ? [[1, 0, 0], [0, -1, 0], [0, 0, -1]] : [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const tilt = m3mul(m3rot([1, 0, 0], holo.space === "cam" ? -0.35 : 0.35), m3rot([0, 1, 0], 0.5));
+  const o = { id: holo.n++, kind, p, s: [s, s, s], R: m3mul(tilt, up), v: [0, 0, 0], w: null, hold: [], hist: [], born: performance.now() };
+  holo.items.push(o); return o;
+}
+// a free place in front of you
+function holoPlace(i) {
+  const k = i % 5, off = [0, -1, 1, -2, 2][k] * 0.17;
+  if (holo.space === "cam") return [off, -0.03 - Math.floor(i / 5) % 2 * 0.12, 0.8];
+  const H = holo.head; if (!H) return [off, -0.1, -0.6];
+  const fw = vNorm([-H[8], 0, -H[10]]), rt = [-fw[2], 0, fw[0]];
+  return vAdd(vAdd([H[12], H[13] - 0.08 + Math.floor(i / 5) % 2 * 0.15, H[14]], fw, 0.55), rt, off);
+}
+function holoSpawn(kind) {
+  if (!HOLO_MESH[kind]) return;
+  if (!running) { toast("Start the camera first", true); return; }
+  if (!holoOn()) { $("optHolo").checked = true; $("optHolo").dispatchEvent(new Event("change", { bubbles: true })); }
+  holoSpace(xrs.session ? "xr" : "cam");
+  holoAdd(kind, holoPlace(holo.items.length));
+}
+function holoClear() { holo.items = []; for (const k in holo.hands) holo.hands[k].obj = null; }
+function holoBack() { holo.items.forEach((o, i) => { if (!o.hold.length) { o.p = holoPlace(i); o.v = [0, 0, 0]; o.w = null; } }); }
+function holoSpace(sp) {                  // PC picture <-> room: the shapes come along
+  if (holo.space === sp) return;
+  holo.space = sp; holo.hands = {}; holo.shelf = null;
+  const old = holo.items; holo.items = []; old.forEach((o, i) => { const q = holoAdd(o.kind, holoPlace(i)); if (q) { const k = 0.06 / Math.max(...o.s); q.s = o.s.map(x => x * k); } });
+}
+
+// how far a point is from the (turned, stretched) shape
+function holoDist(o, p) { const q = m3Tv(o.R, vSub(p, o.p)); return Math.hypot(...q.map((x, i) => Math.max(0, Math.abs(x) - o.s[i]))); }
+
+// remember how the shape sits in the hand(s) right now
+function holoRebase(o) {
+  const hs = o.hold.map(id => holo.hands[id].h), cam = holo.space === "cam";
+  o.hist = [];
+  if (hs.length === 1) { const h = hs[0]; o.g = { off: m3Tv(h.R, vSub(o.p, h.p)), rel: m3TA(h.R, o.R) }; }
+  else if (hs.length === 2) {
+    const [a, b] = holoPair(hs, cam), d = vSub(b, a), dir = vNorm(d), mid = vMul(vAdd(a, b), 0.5);
+    let ax = 0; for (let i = 1; i < 3; i++) if (Math.abs(vDot(o.R[i], dir)) > Math.abs(vDot(o.R[ax], dir))) ax = i;
+    o.g = { d0: Math.max(0.02, vLen(d)), dir, off: vSub(o.p, mid), R: o.R, s: [...o.s], ax };
+  }
+}
+// camera: depth is only a guess -> stretch by what you see in the picture
+function holoPair(hs, cam) {
+  let [a, b] = hs.map(h => h.p);
+  if (cam) { const z = (a[2] + b[2]) / 2; a = [a[0] / a[2] * z, a[1] / a[2] * z, z]; b = [b[0] / b[2] * z, b[1] / b[2] * z, z]; }
+  return [a, b];
+}
+function holoGrab(id, o) {
+  const st = holo.hands[id], h = st.h;
+  if (holo.space === "cam" && !o.hold.length) {        // bring it to the depth of the hand without changing how big it looks
+    const k = h.p[2] / o.p[2]; o.p = vMul(o.p, k); o.s = o.s.map(x => Math.min(HOLO_MAX_S, Math.max(HOLO_MIN_S, x * k)));
+  }
+  st.obj = o; o.hold.push(id); o.v = [0, 0, 0]; o.w = null; holo.used = true;
+  holoRebase(o);
+}
+function holoRelease(id, throwIt, now) {
+  const st = holo.hands[id], o = st?.obj; if (!o) return;
+  st.obj = null; o.hold = o.hold.filter(x => x !== id);
+  if (o.hold.length) { holoRebase(o); return; }        // the other hand still has it
+  if (throwIt && o.hist.length > 1) {
+    // fastest moment shortly before letting go (the fingers open a bit later than the swing)
+    const H = o.hist, end = H[H.length - 1].t; let v = [0, 0, 0];
+    for (let i = H.length - 1; i > 0 && end - H[i].t < 220; i--) {
+      let j = i - 1; while (j > 0 && H[i].t - H[j].t < 45) j--;
+      const q = vMul(vSub(H[i].p, H[j].p), 1000 / Math.max(8, H[i].t - H[j].t)); if (vLen(q) > vLen(v)) v = q;
+    }
+    if (holo.space === "cam") v[2] *= 0.35;
+    const sp = vLen(v);
+    if (sp > 0.25) { o.v = vMul(v, Math.min(1.25, 6 / sp)); const up = holo.space === "cam" ? [0, -1, 0] : [0, 1, 0]; o.w = vMul(vNorm(vAdd(vCross(up, v), [0, 1, 0], 0.01)), Math.min(9, sp * 3)); }
+  }
+  // put down slowly on the shelf = gone
+  if (vLen(o.v) < 0.25 && now - o.born > 900 && holo.shelfAt && holo.shelfAt(st.h) !== null) holo.items = holo.items.filter(q => q !== o);
+}
+
+// one step: hands = [{ id, p, R, closed, reach, ray }]
+function holoStep(hands, now, bounce) {
+  const dt = Math.min(0.1, Math.max(0, (now - (holo.last || now)) / 1000)), cam = holo.space === "cam"; holo.last = now;
+  for (const h of hands) {
+    const st = holo.hands[h.id] ||= { closed: false, obj: null };
+    st.h = h; st.seen = now;
+    if (h.closed) {
+      if (!st.closed) { st.closed = true; st.at = now; }
+      st.openAt = 0;
+      if (!st.obj && now - st.at < 300) {
+        const k = holo.shelfAt ? holo.shelfAt(h) : null;
+        if (k) { const o = holoAdd(k, [...h.p], cam ? 0.06 * h.p[2] / 0.6 : 0.05); if (o) holoGrab(h.id, o); }
+        else {
+          let best = null, bd = Infinity;
+          for (const o of holo.items) {
+            if (o.hold.length > 1 || o.hold.includes(h.id)) continue;
+            const f = cam ? o.p[2] / h.p[2] : 1, q = holoDist(o, vMul(h.p, f)) / f;      // camera: judged by what you see
+            if (q < h.reach && q < bd) { bd = q; best = o; }
+          }
+          // headset: point at a shape that is far away and pinch -> it flies into your hand
+          if (!best && h.ray) for (const o of holo.items) {
+            if (o.hold.length) continue;
+            const r = vSub(o.p, h.ray.o), t = vDot(r, h.ray.d); if (t < 0.1 || t > 8) continue;
+            const q = vLen(vSub(r, vMul(h.ray.d, t))) - Math.max(...o.s);
+            if (q < 0.03 + t * 0.03 && t < bd) { bd = t; best = o; }
+          }
+          if (best) holoGrab(h.id, best);
+        }
+      }
+      if (st.obj) holo.block[h.id] = now;
+    } else if (st.closed) {
+      st.openAt ||= now;
+      if (!st.obj || now - st.openAt >= (cam ? 60 : 25)) { st.closed = false; holoRelease(h.id, true, now); }
+    }
+  }
+  for (const id in holo.hands) if (now - holo.hands[id].seen > 600) { holoRelease(id, false, now); delete holo.hands[id]; }
+
+  for (const o of holo.items) {
+    if (o.hold.length) {
+      const sts = o.hold.map(id => holo.hands[id]);
+      if (sts.some(s => s.seen !== now || s.openAt)) continue;       // hand not visible right now / just opening: stay
+      if (sts.length === 1) {
+        const h = sts[0].h, g = o.g, lim = Math.max(...o.s) + 0.03, l = vLen(g.off);
+        if (l > lim) g.off = vMul(g.off, Math.max(lim / l, Math.exp(-9 * dt)));      // flies / slides into the hand
+        o.R = m3mul(h.R, g.rel); o.p = vAdd(h.p, m3v(h.R, g.off));
+      } else {
+        const [a, b] = holoPair(sts.map(s => s.h), cam), d = vSub(b, a), g = o.g, T = m3between(g.dir, vNorm(d));
+        const k = vLen(d) / g.d0, whole = $("holoStretch").value === "all";
+        o.R = m3mul(T, g.R); o.p = vAdd(vMul(vAdd(a, b), 0.5), m3v(T, g.off));
+        o.s = g.s.map((x, i) => whole || i === g.ax ? Math.min(HOLO_MAX_S, Math.max(HOLO_MIN_S, x * k)) : x);
+      }
+      o.hist.push({ t: now, p: o.p }); while (now - o.hist[0].t > 500) o.hist.shift();
+      continue;
+    }
+    const grav = $("optHoloGrav").checked;
+    if (grav) o.v[1] += (cam ? 3 : -4) * dt;
+    o.v = vMul(o.v, Math.exp(-(cam ? 0.45 : 0.9) * dt)); o.p = vAdd(o.p, o.v, dt);
+    if (o.w) { const a = vLen(o.w); if (a > 0.3) o.R = m3clean(m3mul(m3rot(o.w, a * dt), o.R)); o.w = vMul(o.w, Math.exp(-0.7 * dt)); if (a <= 0.3) o.w = null; }
+    else if (!grav) o.R = m3clean(m3mul(o.R, m3rot([0, 1, 0], 0.35 * dt)));     // floats and turns slowly
+    bounce(o);
+  }
+}
+
+// ----- PC: hands from the camera -----
+function holoCam(res, W, H, now) {
+  holoSpace("cam");
+  const f = W / 2 / Math.tan(35 * Math.PI / 180), hands = [];
+  const slot = i => ({ x: W / 2 + (i - (HOLO_LIST.length - 1) / 2) * W * 0.075, y: H * 0.86 }), sr = W * 0.03, shelf = $("optHoloShelf").checked;
+  holo.shelfAt = shelf ? h => { const x = W / 2 + f * h.p[0] / h.p[2], y = H / 2 + f * h.p[1] / h.p[2]; const i = HOLO_LIST.findIndex((_, k) => Math.hypot(slot(k).x - x, slot(k).y - y) < sr * 1.25); return i < 0 ? null : HOLO_LIST[i]; } : null;
+  (res.landmarks || []).forEach((lm, i) => {
+    const id = "c" + (res.hands?.[i]?.slot ?? i), P = lm.map(p => [p.x * W, p.y * H, p.z * W]);
+    const L = (a, b) => vLen(vSub(P[a], P[b])), old = holo.hands[id];
+    const size = (L(0, 9) / 0.092 + L(0, 5) / 0.093 + L(5, 17) / 0.06 + L(0, 17) / 0.083) / 4;      // pixels per metre
+    if (!(size > 5)) return;
+    let z = Math.min(4, Math.max(0.2, f / size)); if (old?.h) z = old.h.p[2] + (z - old.h.p[2]) * 0.3;
+    const x = (P[4][0] + P[8][0]) / 2, y = (P[4][1] + P[8][1]) / 2;
+    const up = vNorm(vSub(P[9], P[0])); let R = m3clean([up, vSub(P[17], P[5]), [0, 0, 1]]);
+    if (old?.h) R = m3clean(R.map((c, k) => vAdd(vMul(old.h.R[k], 0.6), c, 0.4)));                 // calm: the depth of the joints is noisy
+    const pinch = Math.hypot(P[4][0] - P[8][0], P[4][1] - P[8][1], (P[4][2] - P[8][2]) * 0.5) / L(0, 9), e = extended(lm);
+    const fist = !e[1] && !e[2] && !e[3] && !e[4] && [8, 12, 16, 20].every(k => L(0, k) < L(0, 9) * 1.35);
+    hands.push({ id, p: [(x - W / 2) * z / f, (y - H / 2) * z / f, z], R, closed: fist || pinch < (old?.closed ? 0.45 : 0.28), reach: 0.035 });
+  });
+  holoStep(hands, now, o => {
+    const r = Math.max(...o.s), z = o.p[2];
+    if (z < 0.3 && o.v[2] < 0 || z > 3 && o.v[2] > 0) o.v[2] *= -0.6;
+    for (const [k, half] of [[0, W / 2], [1, H / 2]]) {
+      const lim = Math.max(0, half * z / f - r);
+      if (Math.abs(o.p[k]) > lim && o.v[k] * o.p[k] >= 0) { if (Math.abs(o.v[k]) > 0.15) o.v[k] *= -0.7; else o.v[k] = 0; o.p[k] = Math.sign(o.p[k]) * lim; if (k) o.v[0] *= 0.93; }
+    }
+  });
+  const u = Math.max(1, W / 640), proj = p => [W / 2 + f * p[0] / p[2], H / 2 + f * p[1] / p[2]];
+  if (shelf) {
+    ctx.save(); ctx.fillStyle = "rgba(0,12,20,.4)"; ctx.strokeStyle = "rgba(150,230,255,.35)"; ctx.lineWidth = u;
+    ctx.beginPath(); ctx.roundRect(slot(0).x - sr * 1.35, slot(0).y - sr * 1.25, slot(HOLO_LIST.length - 1).x - slot(0).x + sr * 2.7, sr * 2.5, sr * 0.6); ctx.fill(); ctx.stroke(); ctx.restore();
+    HOLO_LIST.forEach((k, i) => {
+      const c = slot(i), s = sr * 0.62 / f, near = hands.some(h => holo.shelfAt(h) === k) ? 1.25 : 1;
+      holoDraw({ id: i, kind: k, p: [(c.x - W / 2) / f, (c.y - H / 2) / f, 1], s: [s * near, s * near, s * near], R: m3mul(m3mul(m3rot([1, 0, 0], -0.4), m3rot([0, 1, 0], now / 2500 + i)), [[1, 0, 0], [0, -1, 0], [0, 0, -1]]), hold: [] }, proj, u * 0.6, now, false);
+    });
+    if (!holo.used) {
+      ctx.save(); if (MIRROR) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+      ctx.font = `600 ${Math.round(11 * u)}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = "#e6f7ff"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4 * u;
+      ctx.fillText("Pinch a shape and pull it out", W / 2, slot(0).y - sr * 1.6); ctx.restore();
+    }
+  }
+  [...holo.items].sort((a, b) => b.p[2] - a.p[2]).forEach(o => holoDraw(o, proj, u, now, true));
+}
+const HOLO_LIST = Object.keys(HOLO_KINDS);
+
+function holoDraw(o, proj, u, now, lines) {
+  const M = HOLO_MESH[o.kind], [r, g, b] = holoRgb(o), k = o.hold.length ? 1.35 : 1, col = a => `rgba(${r},${g},${b},${Math.min(1, a * k)})`;
+  const v = M.v.map(q => vAdd(o.p, m3v(o.R, [q[0] * o.s[0], q[1] * o.s[1], q[2] * o.s[2]])));
+  if (v.some(p => p[2] < 0.05)) return;                 // would be behind the camera
+  const q = v.map(proj); let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9;
+  for (const p of q) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  ctx.save(); ctx.lineJoin = ctx.lineCap = "round";
+  const all = new Path2D();
+  for (const f of M.f) {
+    let A = 0; for (let i = 0; i < f.length; i++) { const a = q[f[i]], c = q[f[(i + 1) % f.length]]; A += a[0] * c[1] - a[1] * c[0]; }
+    if (Math.abs(A) < 0.5) continue;
+    const one = new Path2D(), pts = A < 0 ? [...f].reverse() : f; pts.forEach((i, n) => n ? one.lineTo(q[i][0], q[i][1]) : one.moveTo(q[i][0], q[i][1])); one.closePath();
+    const n = vNorm(vCross(vSub(v[f[1]], v[f[0]]), vSub(v[f[2]], v[f[0]]))), face = Math.abs(vDot(n, vNorm(v[f[0]]))) || 0;
+    ctx.fillStyle = col(0.09 + 0.2 * (1 - face)); ctx.fill(one); all.addPath(one);
+  }
+  const e = new Path2D(); for (const [a, c] of M.e) { e.moveTo(q[a][0], q[a][1]); e.lineTo(q[c][0], q[c][1]); }
+  const w = Math.min(1.6 * u, Math.max(0.7, (x1 - x0) / 60));
+  if (lines && y1 - y0 < 3000) {                        // hologram stripes running over it
+    ctx.save(); ctx.clip(all); ctx.fillStyle = col(0.16); const st = 5 * u;
+    for (let y = Math.max(y0, 0) - st + now / 60 % st; y < Math.min(y1, canvas.height); y += st) ctx.fillRect(x0, y, x1 - x0, st * 0.35);
+    ctx.restore();
+  }
+  ctx.strokeStyle = "rgba(0,25,40,.4)"; ctx.lineWidth = w * 2.6; ctx.stroke(e);     // readable on bright pictures
+  ctx.shadowColor = col(1); ctx.shadowBlur = lines ? 9 * u : 0; ctx.strokeStyle = col(0.75); ctx.lineWidth = w; ctx.stroke(e);
+  ctx.restore();
+}
+
+// ----- Quest: hands / controllers in the room -----
+const HOLO_VS = `attribute vec3 p, n; uniform mat4 P, V, M; uniform mat3 N; varying float f, y; void main(){ vec4 q = V * M * vec4(p, 1.0); f = 1.0 - abs(dot(normalize(mat3(V[0].xyz, V[1].xyz, V[2].xyz) * (N * n)), normalize(q.xyz))); y = (M * vec4(p, 1.0)).y; gl_Position = P * q; }`;
+const HOLO_FS = `precision mediump float; varying float f, y; uniform vec3 C; uniform float t; void main(){ float s = step(0.62, fract(y * 110.0 - t)); float a = 0.10 + 0.32 * f * f + 0.10 * s; gl_FragColor = vec4(C * a * 1.6, a); }`;
+const HOLO_EVS = `attribute vec3 p, q; attribute float s; uniform mat4 P, V, M; uniform float w; void main(){ vec3 a = (V * M * vec4(p, 1.0)).xyz, b = (V * M * vec4(q, 1.0)).xyz; a += normalize(cross(b - a, a)) * w * s; gl_Position = P * vec4(a, 1.0); }`;
+const HOLO_EFS = `precision mediump float; uniform vec3 C; void main(){ gl_FragColor = vec4(C, 1.0) * 0.9; }`;
+function holoGl(gl) {
+  if (holo.gl) return holo.gl;
+  const loc = (pr, us, as) => ({ pr, u: Object.fromEntries(us.map(k => [k, gl.getUniformLocation(pr, k)])), a: as.map(k => gl.getAttribLocation(pr, k)) });
+  const G = { face: loc(xrProg(gl, HOLO_VS, HOLO_FS), ["P", "V", "M", "N", "C", "t"], ["p", "n"]), edge: loc(xrProg(gl, HOLO_EVS, HOLO_EFS), ["P", "V", "M", "C", "w"], ["p", "q", "s"]), mesh: {} };
+  const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
+  for (const k of HOLO_LIST) {
+    const M = HOLO_MESH[k], F = [], E = [];
+    for (const f of M.f) {
+      const pts = f.map(i => M.v[i]), c = pts.reduce((a, p) => vAdd(a, p, 1 / pts.length), [0, 0, 0]);
+      for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], n = vCross(vSub(a, c), vSub(b, c)); if (vLen(n) < 1e-6) continue; const m = vNorm(n); for (const q of [c, a, b]) F.push(...q, ...m); }
+    }
+    for (const [i, j] of M.e) { const a = M.v[i], b = M.v[j]; if (vLen(vSub(a, b)) < 1e-4) continue; for (const [p, q, s] of [[a, b, 1], [a, b, -1], [b, a, -1], [b, a, -1], [a, b, -1], [b, a, 1]]) E.push(...p, ...q, s); }
+    G.mesh[k] = { F: buf(F), nF: F.length / 6, E: buf(E), nE: E.length / 7 };
+  }
+  return holo.gl = G;
+}
+function holoXR(s, frame, headM, now) {
+  holo.head = headM; holoSpace("xr");
+  const hands = [], v3 = q => [q.x, q.y, q.z], M3 = m => [[m[0], m[1], m[2]], [m[4], m[5], m[6]], [m[8], m[9], m[10]]];
+  for (const src of s.inputSources) {
+    const id = src.handedness, was = holo.hands[id]?.closed; let h = null;
+    if (src.hand) {
+      const J = n => { const j = src.hand.get(n), p = j && frame.getJointPose(j, xrs.ref); return p ? p.transform : null; };
+      const w = J("wrist"), a = J("thumb-tip"), b = J("index-finger-tip"); if (!w || !a || !b) continue;
+      const A = v3(a.position), B = v3(b.position), W0 = v3(w.position), t = ["middle-finger-tip", "ring-finger-tip", "pinky-finger-tip"].map(J);
+      const fist = t.every(Boolean) && t.every(q => vLen(vSub(v3(q.position), W0)) < (was ? 0.105 : 0.09));
+      h = { p: vMul(vAdd(A, B), 0.5), R: M3(w.matrix), closed: fist || vLen(vSub(A, B)) < (was ? 0.04 : 0.02) };
+    } else if (src.gamepad) {
+      const p = frame.getPose(src.gripSpace || src.targetRaySpace, xrs.ref); if (!p) continue;
+      h = { p: v3(p.transform.position), R: M3(p.transform.matrix), closed: !!(src.gamepad.buttons[0]?.pressed || src.gamepad.buttons[1]?.pressed) };
+    }
+    if (!h) continue;
+    h.id = id; h.reach = 0.05;
+    const hit = xrs.rays?.[id + (src.hand ? "h" : "c")]?.hit, ray = frame.getPose(src.targetRaySpace, xrs.ref);
+    if (ray && !hit) { const m = ray.transform.matrix; h.ray = { o: [m[12], m[13], m[14]], d: [-m[8], -m[9], -m[10]] }; }
+    hands.push(h);
+  }
+  // the shelf: a row of small shapes in front of you at belly height, follows only when you turn or walk away
+  const shelfOn = $("optHoloShelf").checked && !xrMenu.open;
+  const fw = vNorm([-headM[8], 0, -headM[10]]), want = vAdd([headM[12], headM[13] - 0.3, headM[14]], fw, 0.46), S = holo.shelf ||= { p: want, move: false };
+  const away = vLen(vSub(want, S.p)); if (away > 0.28) S.move = true; if (away < 0.03) S.move = false;
+  if (S.move) S.p = vAdd(S.p, vSub(want, S.p), 0.09);
+  const zf = vNorm(vSub([headM[12], S.p[1], headM[14]], S.p)), rt = [zf[2], 0, -zf[0]];
+  const slot = i => vAdd(S.p, rt, (i - (HOLO_LIST.length - 1) / 2) * 0.068);
+  holo.slot = slot;
+  holo.shelfAt = shelfOn ? h => { let best = null, bd = 0.055; HOLO_LIST.forEach((k, i) => { const d = vLen(vSub(slot(i), h.p)); if (d < bd) { bd = d; best = k; } }); return best; } : null;
+  holoStep(hands, now, o => { const fl = -1.5 + Math.max(...o.s); if ($("optHoloGrav").checked && o.p[1] < fl) { o.p[1] = fl; o.v[1] = Math.abs(o.v[1]) > 0.3 ? -o.v[1] * 0.6 : 0; o.v[0] *= 0.9; o.v[2] *= 0.9; } });
+  const list = [...holo.items];
+  if (shelfOn) HOLO_LIST.forEach((k, i) => { const near = hands.some(h => holo.shelfAt(h) === k) ? 0.024 : 0.018; list.push({ id: i, kind: k, p: slot(i), s: [near, near, near], R: m3mul(m3rot([1, 0, 0], 0.3), m3rot([0, 1, 0], now / 2500 + i)), hold: [], small: true }); });
+  holo.list = list.map(o => {
+    const C = o.R, s = o.s;
+    return { k: o.kind, c: holoRgb(o).map(x => x / 255 * (o.hold.length ? 1.25 : 1)), w: o.small ? 0.0006 : 0.0014, d: vLen(vSub(o.p, [headM[12], headM[13], headM[14]])),
+      M: new Float32Array([...vMul(C[0], s[0]), 0, ...vMul(C[1], s[1]), 0, ...vMul(C[2], s[2]), 0, ...o.p, 1]), N: new Float32Array([...vMul(C[0], 1 / s[0]), ...vMul(C[1], 1 / s[1]), ...vMul(C[2], 1 / s[2])]) };
+  }).sort((a, b) => b.d - a.d);
+}
+function holoXRDraw(gl, view, now) {
+  if (!holo.list?.length) return;
+  const G = holoGl(gl), Vm = view.transform.inverse.matrix;
+  for (const part of ["face", "edge"]) {
+    const { pr, u, a } = G[part], edge = part === "edge", stride = edge ? 28 : 24;
+    gl.useProgram(pr); gl.uniformMatrix4fv(u.P, false, view.projectionMatrix); gl.uniformMatrix4fv(u.V, false, Vm);
+    if (!edge) gl.uniform1f(u.t, now / 900 % 1);
+    a.forEach(x => gl.enableVertexAttribArray(x));
+    for (const o of holo.list) {
+      const m = G.mesh[o.k];
+      gl.bindBuffer(gl.ARRAY_BUFFER, edge ? m.E : m.F);
+      gl.vertexAttribPointer(a[0], 3, gl.FLOAT, false, stride, 0); gl.vertexAttribPointer(a[1], 3, gl.FLOAT, false, stride, 12);
+      if (edge) { gl.vertexAttribPointer(a[2], 1, gl.FLOAT, false, stride, 24); gl.uniform1f(u.w, o.w); } else gl.uniformMatrix3fv(u.N, false, o.N);
+      gl.uniformMatrix4fv(u.M, false, o.M); gl.uniform3fv(u.C, o.c);
+      gl.drawArrays(gl.TRIANGLES, 0, edge ? m.nE : m.nF);
+    }
+    a.forEach(x => gl.disableVertexAttribArray(x));
+  }
+}
+
+// ----- buttons, keys, voice -----
+for (const [k, name] of Object.entries(HOLO_KINDS)) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.textContent = name;
+  b.addEventListener("click", () => holoSpawn(k)); $("holoBtns").append(b);
+}
+$("holoBack").addEventListener("click", holoBack);
+$("holoClear").addEventListener("click", holoClear);
+const HOLO_WORDS = [["cube", /\b(cubes?|box|block)\b|würfel/], ["sphere", /\b(spheres?|balls?|globe)\b|kugel/], ["pyramid", /\b(pyramids?|triangle)\b|pyramide/], ["cylinder", /\b(cylinders?|tube)\b|zylinder/], ["ring", /\b(rings?|donut|doughnut)\b/], ["diamond", /\b(diamonds?|crystal|gem)\b|diamant/], ["star", /\b(stars?)\b|stern/]];
+function holoVoice(text) {
+  const s = String(text).toLowerCase();
+  if (/\b(clear|delete|remove)\s+(all|everything|(the\s+|all\s+)?(holograms?|shapes?))\b|alles löschen|lösche alles/.test(s)) { holoClear(); return true; }
+  if (/\b(bring|come)\b.*\bback\b|komm.* zurück/.test(s)) { holoBack(); return true; }
+  if (!/\b(spawn\w*|create|make|add|summon|give me|show|erstell\w*|mach\w*|erzeug\w*)\b/.test(s)) return false;
+  const k = HOLO_WORDS.find(([, re]) => re.test(s)); if (!k) return false;
+  holoSpawn(k[0]); return true;
+}
+
+// ---------- Power arm (Quest): armor plates that sit on your real forearm, hand and fingers ----------
+// Own design, built from curved plates in code. The hand and finger parts follow the Quest's hand joints;
+// the elbow is worked out from head, shoulder and wrist (the headset doesn't report it).
+const ARM_COL = { cyan: [0.2, 0.78, 1], red: [0.62, 0.035, 0.03], gold: [1, 0.62, 0.18], steel: [0.62, 0.67, 0.73], black: [0.06, 0.065, 0.075], blue: [0.04, 0.13, 0.5], green: [0.05, 0.36, 0.16], white: [0.85, 0.87, 0.9] };
+const arm = { s: {}, draws: [], fx: [], ac: null };
+const DEG = Math.PI / 180, mixN = (a, b, t) => a + (b - a) * t, ev = (f, t) => typeof f === "function" ? f(t) : f;
+const sPow = (v, p) => Math.sign(v) * Math.abs(v) ** p;
+
+const ARM_MESH = (() => {
+  const parts = {};
+  let out;
+  // material: 0 main, 1 accent, 2 dark mechanics, 3 light
+  const vert = (p, n, o, bev) => out.push(...p, ...n, o.mat || 0, bev, ...o.e, o.delay || 0);
+  const quad = (p, n, o, bev) => { for (const i of [0, 1, 2, 0, 2, 3]) vert(p[i], n[i], o, bev); };
+  const faceN = (p, dir) => { let n = vCross(vSub(p[1], p[0]), vSub(p[3], p[0])); if (vLen(n) < 1e-12) n = vCross(vSub(p[2], p[1]), vSub(p[3], p[1])); n = vNorm(n); return vDot(n, dir) < 0 ? vMul(n, -1) : n; };
+  // a curved plate: a = angle around the arm (0 = back of the hand, 90 = little-finger side), z = along it
+  function plate(sec, o) {
+    const span = Math.abs(ev(o.a1, 0.5) - ev(o.a0, 0.5)), nw = Math.max(2, Math.ceil(span / 11)), ns = o.ns || 5;
+    const P = (s, w, h) => { const a = mixN(ev(o.a0, s), ev(o.a1, s), w) * DEG, z = mixN(ev(o.z0, w), ev(o.z1, w), s); return sec(a, z, h, s, w); };
+    const h = o.h || 0, th = o.th, bd = o.bd ?? th * 0.45, bs = o.bs ?? 0.06, bw = o.bw ?? Math.min(0.2, 2.6 / span);
+    const mid = P(0.5, 0.5, h), up = vNorm([mid[0], mid[1] - (o.cy || 0), 0]);
+    o = { ...o, e: vAdd(vMul(up, o.ex ?? 0.09), [0, 0, 1], o.ez || 0) };
+    const N = (s, w) => { const d = 0.01, n = vNorm(vCross(vSub(P(s + d, w, h), P(s - d, w, h)), vSub(P(s, w + d, h), P(s, w - d, h)))), p = P(s, w, h); return vDot(n, [p[0], p[1], 0]) < 0 ? vMul(n, -1) : n; };
+    const S = Array.from({ length: ns + 1 }, (_, i) => mixN(bs, 1 - bs, i / ns)), W = Array.from({ length: nw + 1 }, (_, i) => mixN(bw, 1 - bw, i / nw));
+    const pt = S.map(s => W.map(w => P(s, w, h))), nr = S.map(s => W.map(w => N(s, w)));
+    for (let i = 0; i < ns; i++) for (let j = 0; j < nw; j++) quad([pt[i][j], pt[i + 1][j], pt[i + 1][j + 1], pt[i][j + 1]], [nr[i][j], nr[i + 1][j], nr[i + 1][j + 1], nr[i][j + 1]], o, 0);
+    const edge = [];                                      // around the border: inner edge point -> outer edge point
+    for (let j = 0; j < nw; j++) edge.push([S[0], W[j], 0, j / nw], [S[0], W[j + 1], 0, (j + 1) / nw]);
+    for (let i = 0; i < ns; i++) edge.push([S[i], W[nw], i / ns, 1], [S[i + 1], W[nw], (i + 1) / ns, 1]);
+    for (let j = nw; j > 0; j--) edge.push([S[ns], W[j], 1, j / nw], [S[ns], W[j - 1], 1, (j - 1) / nw]);
+    for (let i = ns; i > 0; i--) edge.push([S[i], W[0], i / ns, 0], [S[i - 1], W[0], (i - 1) / ns, 0]);
+    for (let i = 0; i < edge.length; i += 2) {
+      const [a, b] = [edge[i], edge[i + 1]], A = P(a[0], a[1], h), B = P(b[0], b[1], h), A1 = P(a[2], a[3], h - bd), B1 = P(b[2], b[3], h - bd), A2 = P(a[2], a[3], h - th), B2 = P(b[2], b[3], h - th);
+      const q = [A, B, B1, A1], n = faceN(q, N((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)); quad(q, [n, n, n, n], o, 1);
+      const k = [A1, B1, B2, A2], m = faceN(k, vSub(vMul(vAdd(A1, B1), 0.5), mid)); quad(k, [m, m, m, m], o, 0.15);
+    }
+  }
+  // round part standing on the point c, looking along -y (palm) or +y
+  function round(c, prof, o, dir = -1, n = 28) {
+    o = { ...o, e: [0, dir * (o.ex ?? 0.09), 0] };
+    for (let k = 0; k < prof.length - 1; k++) {
+      const [r0, y0] = prof[k], [r1, y1] = prof[k + 1], l = Math.hypot(r1 - r0, y1 - y0) || 1, nr = (y0 - y1) / l * -1, ny = (r0 - r1) / l;
+      for (let i = 0; i < n; i++) {
+        const A = i / n * 2 * Math.PI, B = (i + 1) / n * 2 * Math.PI, pt = (r, y, a) => [c[0] + r * Math.cos(a), c[1] + dir * y, c[2] + r * Math.sin(a)], nn = a => { const s = ny < 0 || (ny === 0 && nr < 0) ? -1 : 1; return vNorm([s * nr * Math.cos(a), s * ny * dir, s * nr * Math.sin(a)]); };
+        quad([pt(r0, y0, A), pt(r0, y0, B), pt(r1, y1, B), pt(r1, y1, A)], [nn(A), nn(B), nn(B), nn(A)], o, k % 2 ? 0.6 : 0);
+      }
+    }
+  }
+  const part = (name, f) => { out = []; f(); parts[name] = new Float32Array(out); };
+  const both = (sec, o) => { plate(sec, o); const m = f => typeof f === "function" ? t => -f(t) : -f; plate(sec, { ...o, a0: m(o.a0), a1: m(o.a1) }); };
+
+  // forearm: z = 0 wrist ... 0.24 elbow (metres)
+  part("fore", () => {
+    const hw = z => { const t = Math.min(1, Math.max(0, z / 0.24)); return 0.038 + 0.019 * t + 0.007 * Math.sin(t * Math.PI) ** 1.5; };
+    const hh = z => { const t = Math.min(1, Math.max(0, z / 0.24)); return 0.032 + 0.021 * t + 0.005 * Math.sin(t * Math.PI) ** 1.5; };
+    const sec = (a, z, h) => { const ridge = 1 + 0.05 * Math.exp(-((Math.atan2(Math.sin(a), Math.cos(a)) / 0.3) ** 2)); return [(hw(z) + h) * sPow(Math.sin(a), 0.86), (hh(z) + h) * ridge * sPow(Math.cos(a), 0.86), z]; };
+    const d = z => (0.24 - z) / 0.24 * 0.42;                                     // assembles from the elbow to the wrist
+    const inner = (a, z, h) => sec(a, z, h - 0.0045 + 0.0016 * Math.sin(z * 520));
+    for (let i = 0; i < 4; i++) plate(inner, { a0: i * 90, a1: i * 90 + 90, z0: 0.004, z1: 0.236, th: 0.001, mat: 2, ns: 58, bs: 0, bw: 0, ex: 0.03, delay: 0 });
+    const T = 0.0055;
+    // back of the forearm: two long shells with a pointed front, spine with a light strip between them
+    both(sec, { a0: s => mixN(15, 12, s), a1: s => mixN(48, 60, s), z0: w => 0.052 + 0.024 * w, z1: w => 0.2 + 0.012 * w, h: 0.007, th: T, ns: 8, bs: 0.025, delay: d(0.13) });
+    plate(sec, { a0: s => -mixN(7, 11, s), a1: s => mixN(7, 11, s), z0: w => 0.06 - 0.016 * (1 - Math.abs(2 * w - 1)), z1: 0.206, h: 0.0088, th: 0.007, mat: 1, ns: 8, bs: 0.025, delay: d(0.1) + 0.06 });
+    plate(sec, { a0: -2.6, a1: 2.6, z0: 0.078, z1: 0.148, h: 0.0104, th: 0.002, mat: 3, ns: 6, delay: d(0.1) + 0.1 });
+    for (let i = 0; i < 3; i++) plate(sec, { a0: -5.5, a1: 5.5, z0: 0.16 + i * 0.012, z1: 0.167 + i * 0.012, h: 0.0104, th: 0.002, mat: 2, ns: 1, delay: d(0.1) + 0.1 });
+    // vents on the shells
+    for (let i = 0; i < 4; i++) both(sec, { a0: 27 + i * 1.5, a1: 47 + i * 1.5, z0: w => 0.148 + i * 0.0105 + 0.007 * w, z1: w => 0.153 + i * 0.0105 + 0.007 * w, h: 0.0084, th: 0.002, mat: 2, ns: 1, delay: d(0.12) + 0.08 });
+    both(sec, { a0: s => mixN(24, 21, s), a1: s => mixN(38, 44, s), z0: w => 0.078 + 0.012 * w, z1: w => 0.138 + 0.006 * w, h: 0.0092, th: 0.003, mat: 0, ns: 5, delay: d(0.12) + 0.07 });
+    // sides
+    both(sec, { a0: s => mixN(53, 65, s), a1: s => mixN(112, 104, s), z0: w => 0.05 + 0.02 * (1 - w), z1: w => 0.122 + 0.02 * w, h: 0.0062, th: T, mat: 1, delay: d(0.09) });
+    both(sec, { a0: s => mixN(62, 66, s), a1: s => mixN(108, 118, s), z0: w => 0.128 + 0.02 * w, z1: 0.206, h: 0.0066, th: T, delay: d(0.17) });
+    both(sec, { a0: 82, a1: 87, z0: 0.074, z1: 0.114, h: 0.0076, th: 0.002, mat: 3, ns: 4, delay: d(0.09) + 0.08 });
+    // underside
+    both(sec, { a0: s => mixN(117, 110, s), a1: 176, z0: w => 0.052 + 0.012 * (1 - w), z1: 0.12, h: 0.0055, th: T, delay: d(0.08) });
+    both(sec, { a0: s => mixN(112, 123, s), a1: 176, z0: 0.126, z1: 0.206, h: 0.0058, th: T, mat: 0, delay: d(0.16) });
+    // wrist cuff: segments with a light ring, elbow collar flaring outwards
+    for (let i = 0; i < 8; i++) plate(sec, { a0: i * 45 - 20.5, a1: i * 45 + 20.5, z0: 0.013, z1: 0.036, h: i % 2 ? 0.0075 : 0.009, th: 0.007, mat: i % 2 ? 0 : 1, ns: 3, bs: 0.12, delay: 0.42 + i * 0.012 });
+    for (let i = 0; i < 4; i++) plate(sec, { a0: i * 90 - 45, a1: i * 90 + 45, z0: 0.0395, z1: 0.0425, h: 0.0035, th: 0.003, mat: 3, ns: 1, bw: 0, delay: 0.42 });
+    const flare = (a, z, h, s) => sec(a, z, h + 0.009 * Math.max(0, (z - 0.205) / 0.04) ** 2);
+    for (let i = 0; i < 6; i++) plate(flare, { a0: i * 60 - 28.5, a1: i * 60 + 28.5, z0: w => 0.212 + 0.007 * (i % 3 ? 0 : Math.abs(2 * w - 1)), z1: w => 0.246 - 0.006 * Math.abs(2 * w - 1), h: 0.0068, th: 0.006, mat: i % 3 ? 0 : 1, ns: 4, delay: i * 0.012 });
+  });
+
+  // hand: z = 0 wrist ... -0.09 knuckles, x to the little finger, made for a 90 x 66 mm hand
+  part("hand", () => {
+    const sec = (a, z, h) => { const t = Math.min(1, Math.max(0, -z / 0.09)), w = mixN(0.032, 0.0415, Math.sqrt(t)), k = mixN(0.021, 0.0165, t); return [(w + h) * sPow(Math.sin(a), 0.72), (k + h) * sPow(Math.cos(a), 0.8), z]; };
+    plate(sec, { a0: -96, a1: 96, z0: 0, z1: -0.092, h: -0.0005, th: 0.003, mat: 2, ns: 8, delay: 0.5 });
+    plate(sec, { a0: 104, a1: 256, z0: -0.004, z1: -0.086, h: -0.001, th: 0.003, mat: 2, ns: 8, delay: 0.5 });
+    // flexible joint that closes the gap to the wrist cuff
+    const bel = (a, z, h) => { const q = Math.sqrt(Math.max(0, 1 - ((z - 0.004) / 0.05) ** 2)) * (1 + 0.035 * Math.sin(z * 900)); return [0.0345 * q * Math.sin(a), 0.026 * q * Math.cos(a), z]; };
+    for (let i = 0; i < 2; i++) plate(bel, { a0: i * 180, a1: i * 180 + 180, z0: 0.03, z1: -0.016, th: 0.001, mat: 2, ns: 22, bs: 0, bw: 0, ex: 0.02, delay: 0.48 });
+    // back of the hand: centre shield, two wings, knuckle guards
+    plate(sec, { a0: s => -mixN(20, 38, s), a1: s => mixN(20, 38, s), z0: w => -0.01 - 0.006 * Math.abs(2 * w - 1), z1: w => -0.07 + 0.012 * Math.abs(2 * w - 1), h: 0.006, th: 0.005, ns: 7, delay: 0.54 });
+    plate(sec, { a0: s => -mixN(9, 17, s), a1: s => mixN(9, 17, s), z0: -0.022, z1: w => -0.056 - 0.006 * (1 - Math.abs(2 * w - 1)), h: 0.0084, th: 0.003, mat: 1, ns: 4, delay: 0.58 });
+    plate(sec, { a0: -4, a1: 4, z0: -0.03, z1: -0.05, h: 0.0096, th: 0.002, mat: 3, ns: 2, delay: 0.6 });
+    both(sec, { a0: s => mixN(25, 43, s), a1: s => mixN(78, 84, s), z0: -0.014, z1: w => -0.06 - 0.01 * w, h: 0.0048, th: 0.0045, mat: 1, ns: 6, delay: 0.56 });
+    const kn = [[-73, -41], [-38, -3], [3, 38], [41, 73]];
+    kn.forEach(([a0, a1], i) => plate(sec, { a0, a1, z0: -0.0745, z1: w => -0.093 - 0.004 * (1 - (2 * w - 1) ** 2), h: 0.0052, th: 0.005, mat: 0, ns: 3, bs: 0.12, delay: 0.6 + i * 0.012 }));
+    // palm: plates around the emitter
+    plate(sec, { a0: 122, a1: 238, z0: -0.006, z1: w => -0.024 + 0.006 * (1 - Math.abs(2 * w - 1)), h: 0.0025, th: 0.003, mat: 0, ns: 3, delay: 0.56 });
+    plate(sec, { a0: 116, a1: 244, z0: w => -0.082 + 0.006 * (1 - Math.abs(2 * w - 1)) - 0.002, z1: -0.09, h: 0.002, th: 0.003, mat: 1, ns: 2, delay: 0.58 });
+    both(sec, { a0: 108, a1: 138, z0: -0.03, z1: -0.074, h: 0.0022, th: 0.003, mat: 0, ns: 4, delay: 0.57 });
+    const c = [0, -0.0165, -0.051];
+    round(c, [[0.0235, 0], [0.0225, 0.0062], [0.0185, 0.0074], [0.017, 0.005]], { mat: 1, delay: 0.6 });
+    round(c, [[0.017, 0.0048], [0.0148, 0.0042]], { mat: 2, delay: 0.6 });
+    round(c, [[0.0148, 0.005], [0.0125, 0.0056], [0, 0.0064]], { mat: 3, delay: 0.62 });
+    round(c, [[0.0088, 0.0066], [0.0078, 0.0076], [0.0068, 0.0066]], { mat: 2, delay: 0.62 });
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * Math.PI; round([c[0] + 0.0204 * Math.cos(a), c[1] - 0.0066, c[2] + 0.0204 * Math.sin(a)], [[0.0016, 0], [0.0013, 0.001], [0, 0.001]], { mat: 2, delay: 0.61 }, -1, 8); }
+  });
+
+  // finger pieces: radius 1, z = 0 joint near the hand ... -1 next joint
+  const finger = (name, kind, delay) => part(name, () => {
+    const tip = kind === "tip", R = z => tip ? Math.sqrt(Math.max(0.02, 1 - Math.max(0, (-z - 0.45) / 0.78) ** 2)) * 1.02 : mixN(1.06, 0.98, -z), O = { ex: 7, delay };
+    const sec = (a, z, h) => [(R(z) + h * (tip ? R(z) : 1)) * sPow(Math.sin(a), 0.9), (R(z) + h * (tip ? R(z) : 1)) * sPow(Math.cos(a), 0.88), z];
+    const end = tip ? -1.2 : -0.98;
+    for (const [a0, a1] of [[-90, 90], [90, 270]]) plate(sec, { ...O, a0, a1, z0: 0.02, z1: end, h: 0.12, th: 0.1, mat: 2, ns: 8, bs: 0, bw: 0 });
+    plate(sec, { ...O, a0: s => -mixN(78, tip ? 64 : 70, s), a1: s => mixN(78, tip ? 64 : 70, s), z0: w => -0.2 - 0.1 * Math.abs(2 * w - 1), z1: tip ? -1.16 : w => -0.92 + 0.12 * Math.abs(2 * w - 1), h: 0.42, th: 0.32, mat: kind === "mid" ? 1 : 0, ns: tip ? 9 : 5, bs: 0.05 });
+    if (!tip) plate(sec, { ...O, a0: -24, a1: 24, z0: w => -0.34 - 0.06 * Math.abs(2 * w - 1), z1: w => -0.78 + 0.06 * Math.abs(2 * w - 1), h: 0.54, th: 0.16, mat: kind === "mid" ? 0 : 1, ns: 3, delay: delay + 0.03 });
+    for (const s of [-1, 1]) plate(sec, { ...O, a0: s * 66, a1: s * 114, z0: 0.12, z1: -0.15, h: 0.4, th: 0.3, mat: 1, ns: 2, bs: 0.14 });      // hinge
+    plate(sec, { ...O, a0: -60, a1: 60, z0: 0.08, z1: -0.14, h: 0.34, th: 0.25, mat: 2, ns: 2, bs: 0.14 });
+    plate(sec, { ...O, a0: 128, a1: 232, z0: -0.24, z1: tip ? -0.95 : -0.8, h: 0.24, th: 0.15, mat: tip ? 1 : 0, ns: 4 });
+  });
+  finger("base", "base", 0.68); finger("mid", "mid", 0.74); finger("tip", "tip", 0.8);
+  return parts;
+})();
+
+// ----- where everything goes: from the hand joints of one hand -----
+function armPose(get, side, headM, now) {
+  const J = n => get(n), W = J("wrist"), I = J("index-finger-phalanx-proximal"), M = J("middle-finger-phalanx-proximal"), K = J("pinky-finger-phalanx-proximal"), R = J("ring-finger-phalanx-proximal");
+  if (!W || !I || !M || !K || !R) return null;
+  const sg = side === "left" ? -1 : 1, kn = vMul(vAdd(vAdd(I.p, M.p), vAdd(R.p, K.p)), 0.25);
+  const z = vNorm(vSub(W.p, kn)); let x = vMul(vSub(K.p, I.p), sg); x = vNorm(vSub(x, vMul(z, vDot(x, z)))); const y = vCross(z, x);     // x right, y out of the back of the hand, z to the elbow
+  const st = arm.s[side] ||= { t0: now, charge: 0, fired: false, last: now };
+  if (now - st.last > 2500) { st.t0 = now; st.dir = null; }
+  const dt = Math.min(0.1, (now - st.last) / 1000); st.last = now;
+
+  // elbow: shoulder guessed from the head, elbow on the circle that both arm lengths allow, on the side the wrist points to
+  const hz = [-headM[8], -headM[9], -headM[10]], fw = vNorm([hz[0] - headM[4] * hz[1], 0, hz[2] - headM[6] * hz[1]]), rt = [-fw[2], 0, fw[0]];
+  const Sh = vAdd(vAdd([headM[12], headM[13] - 0.21, headM[14]], rt, 0.17 * sg), fw, -0.06), U = 0.29, F = 0.26, sv = vSub(Sh, W.p), dS = vLen(sv), ds = vNorm(sv);
+  let e = ds;
+  if (dS < U + F - 0.005) {
+    const c = Math.min(F, Math.max(-F, (F * F + dS * dS - U * U) / (2 * Math.max(0.05, dS)))), r = Math.sqrt(Math.max(0, F * F - c * c)), h = vSub(vMul(z, F), vMul(ds, c));
+    const perp = vSub(h, vMul(ds, vDot(h, ds))); e = vNorm(vAdd(vMul(ds, c), vNorm(vLen(perp) > 0.01 ? perp : [0, -1, 0]), r));
+  }
+  let dir = vNorm(vAdd(vMul(z, 0.55), e, 0.45)); if (vDot(dir, z) < 0.35) dir = vNorm(vAdd(z, dir, 0.9));
+  st.dir = dir = st.dir ? vNorm(vAdd(st.dir, vSub(dir, st.dir), 1 - Math.exp(-14 * dt))) : dir;
+  const fx = vNorm(vSub(x, vMul(dir, vDot(x, dir)))), fy = vCross(dir, fx);
+
+  const size = +$("armSize").value, len = +$("armLen").value, draws = [], put = (mesh, p, X, Y, Z, s) => {
+    const c = [vMul(X, sg), Y, Z];                           // left arm = mirrored
+    draws.push({ mesh, st, M: new Float32Array([...vMul(c[0], s[0]), 0, ...vMul(c[1], s[1]), 0, ...vMul(c[2], s[2]), 0, ...p, 1]), N: new Float32Array([...vMul(c[0], 1 / s[0]), ...vMul(c[1], 1 / s[1]), ...vMul(c[2], 1 / s[2])]) });
+  };
+  put("fore", W.p, fx, fy, dir, [size, size, len / 0.24]);
+  const hl = Math.min(1.35, Math.max(0.7, vLen(vSub(W.p, kn)) / 0.088)), hwid = Math.min(1.35, Math.max(0.7, vLen(vSub(K.p, I.p)) / 0.062));
+  put("hand", W.p, x, y, z, [hwid * size, (hwid + hl) / 2 * size, hl]);
+  for (const f of ["thumb", "index-finger", "middle-finger", "ring-finger", "pinky-finger"]) {
+    const names = f === "thumb" ? ["metacarpal", "phalanx-proximal", "phalanx-distal", "tip"] : ["phalanx-proximal", "phalanx-intermediate", "phalanx-distal", "tip"], js = names.map(n => J(f + "-" + n));
+    for (let i = 0; i < 3; i++) {
+      const a = js[i], b = js[i + 1]; if (!a || !b) continue;
+      const v = vSub(a.p, b.p), l = vLen(v); if (l < 0.004) continue;
+      const Z = vMul(v, 1 / l), Y0 = a.y; let X = vNorm(vCross(Y0, Z)); const Y = vCross(Z, X), r = Math.min(0.0125, Math.max(0.0062, (a.r + b.r) / 2 || 0.0085)) * (f === "thumb" && i === 0 ? 1.12 : 1) * size;
+      put(i === 2 ? "tip" : i === 1 ? "mid" : "base", a.p, X, Y, Z, [r, r, l]);
+    }
+  }
+  // palm light: open hand with the palm away from you -> charges, then fires once
+  const palm = vAdd(vAdd(W.p, z, -0.051 * hl), y, -0.026 * hwid * size), out = vMul(y, -1);
+  const open = ["index", "middle", "ring", "pinky"].every(n => { const t = J(n + "-finger-tip"); return t && vLen(vSub(t.p, W.p)) > vLen(vSub(W.p, kn)) * 1.55; });
+  const aim = open && vDot(out, vNorm(hz)) > 0.55 && now - st.t0 > 2600 && !holo.hands[side]?.obj && $("optArmBlast").checked;
+  if (aim && !st.fired) {
+    if (!st.charge) armSound("charge");
+    st.charge = Math.min(1, st.charge + dt / 0.9);
+    if (st.charge >= 1) { st.fired = true; armFire(palm, out, now); }
+  } else { st.charge = Math.max(0, st.charge - dt / (st.fired ? 0.35 : 0.5)); if (!aim) st.fired = false; }
+  st.palm = palm; st.out = out;
+  return draws;
+}
+function armFire(p, d, now) {
+  arm.fx.push({ t: now, p, d, len: 5 }); armSound("blast");
+  for (const o of holo.items) {                              // holograms in the way fly off
+    if (o.hold.length) continue;
+    const r = vSub(o.p, p), t = vDot(r, d); if (t < 0 || t > 5) continue;
+    if (vLen(vSub(r, vMul(d, t))) < Math.max(...o.s) + 0.06) { o.v = vAdd(o.v, d, 3); o.w = vMul(vNorm(vAdd(vCross([0, 1, 0], d), [0.2, 0.3, 0.1])), 7); }
+  }
+}
+function armSound(kind) {
+  if (!$("optArmSound").checked) return;
+  try {
+    const ac = arm.ac ||= new AudioContext(); ac.resume?.(); const t = ac.currentTime, g = ac.createGain(), o = ac.createOscillator(); g.connect(ac.destination);
+    if (kind === "charge") { o.type = "triangle"; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(1300, t + 0.9); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95); o.connect(g); o.start(t); o.stop(t + 1); return; }
+    if (kind === "suit") { for (let i = 0; i < 9; i++) { const q = ac.createOscillator(), h = ac.createGain(), s = t + i * 0.2; q.type = "square"; q.frequency.setValueAtTime(150 + (i * 67) % 130, s); q.frequency.exponentialRampToValueAtTime(60, s + 0.06); h.gain.setValueAtTime(0.03, s); h.gain.exponentialRampToValueAtTime(0.0001, s + 0.07); q.connect(h).connect(ac.destination); q.start(s); q.stop(s + 0.08); } return; }
+    o.type = "sine"; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.35); g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(g); o.start(t); o.stop(t + 0.55);
+    const b = ac.createBuffer(1, ac.sampleRate * 0.4, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / c.length) ** 3;
+    const n = ac.createBufferSource(), fl = ac.createBiquadFilter(), h = ac.createGain(); n.buffer = b; fl.type = "lowpass"; fl.frequency.value = 2200; h.gain.value = 0.12; n.connect(fl).connect(h).connect(ac.destination); n.start(t);
+  } catch {}
+}
+const armOn = () => $("optArm").checked;
+const armHas = side => armOn() && ($("armSide").value === "both" || $("armSide").value === side);
+function armXR(s, frame, headM, now) {
+  arm.draws = [];
+  for (const src of s.inputSources) {
+    if (!src.hand || !armHas(src.handedness)) continue;
+    const fresh = !arm.s[src.handedness] || now - arm.s[src.handedness].last > 2500;
+    const get = n => { const j = src.hand.get(n), p = j && frame.getJointPose(j, xrs.ref); if (!p) return null; const q = p.transform.position, m = p.transform.matrix; return { p: [q.x, q.y, q.z], y: [m[4], m[5], m[6]], r: p.radius }; };
+    const d = armPose(get, src.handedness, headM, now); if (d) { arm.draws.push(...d); if (fresh) armSound("suit"); }
+  }
+  arm.fx = arm.fx.filter(f => now - f.t < 520);
+}
+
+// ----- drawing -----
+const ARM_VS = `attribute vec3 p, n; attribute vec2 m; attribute vec4 e; uniform mat4 P, V, M; uniform mat3 N; uniform float T; varying vec3 vn, vw; varying vec2 vm; varying float k;
+void main(){ k = clamp((T - e.w) / 0.2, 0.0, 1.0); float o = 1.0 - k; vec4 w = M * vec4(p + e.xyz * o * o, 1.0); vw = w.xyz; vn = N * n; vm = m; gl_Position = P * V * w; }`;
+const ARM_FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 vn, vw; varying vec2 vm; varying float k; uniform vec3 E, A, B, G; uniform float holo, t, ch;
+vec3 room(vec3 r){                                             // a made-up studio for the reflections
+  vec3 c = mix(vec3(0.10, 0.10, 0.12), vec3(0.42, 0.47, 0.55), smoothstep(-0.5, 0.75, r.y));
+  float a = atan(r.x, r.z);
+  c += vec3(1.5, 1.45, 1.35) * smoothstep(0.55, 0.68, r.y) * smoothstep(0.25, 0.45, abs(sin(a * 1.0 + 0.6)));
+  c += vec3(0.75, 0.85, 1.0) * smoothstep(0.86, 0.95, sin(a * 2.0 + 1.1)) * smoothstep(-0.35, 0.05, r.y) * (1.0 - smoothstep(0.35, 0.55, r.y));
+  return c; }
+void main(){
+  if (k <= 0.02) discard;
+  vec3 n = normalize(vn), v = normalize(E - vw); if (dot(n, v) < 0.0) n = -n;
+  float nv = max(dot(n, v), 0.0), fr = pow(1.0 - nv, 4.0), mt = vm.x;
+  float lit = 0.75 + 0.25 * sin(t * 2.2) + ch * 1.6;
+  if (holo > 0.5) {
+    float rim = pow(1.0 - nv, 2.0), st = step(0.6, fract(vw.y * 170.0 - t * 1.3));
+    float base = mt > 2.5 ? 0.9 : mt > 1.5 ? 0.12 : mt > 0.5 ? 0.38 : 0.28;
+    float a = clamp(base + rim * 0.5 + vm.y * 0.55 + st * 0.07, 0.0, 0.95) * k;
+    vec3 c = mt > 2.5 ? mix(G, vec3(1.0), 0.45 * lit) : mix(mt > 0.5 && mt < 1.5 ? B : A, vec3(1.0), 0.18 + 0.4 * vm.y + 0.25 * rim);
+    c *= 1.0 + 0.45 * max(dot(n, normalize(vec3(0.3, 0.9, 0.35))), 0.0);
+    gl_FragColor = vec4(c * a, a); return; }
+  if (mt > 2.5) { gl_FragColor = vec4(mix(G * 1.1, vec3(1.0), clamp(0.35 * lit + 0.3 * nv, 0.0, 1.0)), 1.0) * k; return; }
+  vec3 al = mt > 1.5 ? vec3(0.07, 0.075, 0.085) : mt > 0.5 ? B : A;
+  vec3 env = room(reflect(-v, n)), L = normalize(vec3(0.35, 0.9, 0.4));
+  float df = max(dot(n, L), 0.0), sp = pow(max(dot(n, normalize(L + v)), 0.0), 70.0);
+  vec3 c = al * (0.22 + 0.5 * df) + al * env * (mt > 1.5 ? 0.8 : 1.15) + env * (0.05 + 0.5 * fr) + sp * 0.8;     // lacquer over metal
+  c += vm.y * (al * 0.35 + 0.05);                               // edges catch the light
+  c = c / (1.0 + 0.32 * c);
+  gl_FragColor = vec4(c + G * (1.0 - k) * 0.9, 1.0); }`;
+const ARM_GVS = `attribute vec2 q; uniform mat4 P, V; uniform vec3 a, b; uniform float w; uniform mediump float dot_; varying vec2 u;
+void main(){ u = q; vec3 A = (V * vec4(a, 1.0)).xyz, B = (V * vec4(b, 1.0)).xyz; vec3 c = mix(A, B, q.y * 0.5 + 0.5);
+  if (dot_ > 0.5) c = A + vec3(q * w, 0.0); else c += normalize(cross(B - A, c)) * q.x * w; gl_Position = P * vec4(c, 1.0); }`;
+const ARM_GFS = `precision mediump float; varying vec2 u; uniform vec3 C; uniform float i; uniform mediump float dot_; void main(){ float d = dot_ > 0.5 ? length(u) : abs(u.x); float f = max(0.0, 1.0 - d); float a = (f * f * 0.8 + pow(f, 9.0)) * i * (dot_ > 0.5 ? 1.0 : smoothstep(1.0, 0.4, u.y)); vec3 c = mix(C, vec3(1.0), pow(f, 5.0)); a = clamp(a, 0.0, 1.0); gl_FragColor = vec4(c * a, a * 0.55); }`;
+function armGl(gl) {
+  if (arm.gl?.gl === gl) return arm.gl;
+  const U = (pr, us) => Object.fromEntries(us.map(k => [k, gl.getUniformLocation(pr, k)])), At = (pr, as) => as.map(k => gl.getAttribLocation(pr, k));
+  const pr = xrProg(gl, ARM_VS, ARM_FS), gp = xrProg(gl, ARM_GVS, ARM_GFS), mesh = {};
+  const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; };
+  for (const [k, d] of Object.entries(ARM_MESH)) mesh[k] = { b: buf(d), n: d.length / 12 };
+  return arm.gl = { gl, pr, u: U(pr, ["P", "V", "M", "N", "T", "E", "A", "B", "G", "holo", "t", "ch"]), a: At(pr, ["p", "n", "m", "e"]), gp, gu: U(gp, ["P", "V", "a", "b", "w", "dot_", "C", "i"]), ga: At(gp, ["q"]), quad: buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])), mesh };
+}
+function armXRDraw(gl, view, now) {
+  if (!arm.draws.length && !arm.fx.length) return;
+  const G = armGl(gl), { u, a } = G, Vm = view.transform.inverse.matrix, ep = view.transform.position, isH = $("armStyle").value === "holo";
+  const main = ARM_COL[$("armColor").value], acc = ARM_COL[$("armAccent").value], light = ARM_COL[$("armLight").value];
+  const bright = c => { const m = Math.max(...c); return m < 0.7 ? c.map(x => x / m * 0.8 + 0.08) : c; };      // dark colors would be invisible as a hologram
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
+  gl.useProgram(G.pr); gl.uniformMatrix4fv(u.P, false, view.projectionMatrix); gl.uniformMatrix4fv(u.V, false, Vm); gl.uniform3f(u.E, ep.x, ep.y, ep.z);
+  gl.uniform3fv(u.A, isH ? bright(main) : main); gl.uniform3fv(u.B, isH ? bright(acc) : acc); gl.uniform3fv(u.G, bright(light)); gl.uniform1f(u.holo, isH ? 1 : 0); gl.uniform1f(u.t, now / 1000 % 628.318);
+  a.forEach(x => gl.enableVertexAttribArray(x));
+  // hologram: first only the depth, so you see the front plates and not a tangle of everything behind them
+  for (const pass of isH ? [0, 1] : [1]) {
+    gl.colorMask(!!pass, !!pass, !!pass, !!pass);
+    for (const d of arm.draws) {
+      const m = G.mesh[d.mesh]; gl.bindBuffer(gl.ARRAY_BUFFER, m.b);
+      [[3, 0], [3, 12], [2, 24], [4, 32]].forEach(([n, o], i) => gl.vertexAttribPointer(a[i], n, gl.FLOAT, false, 48, o));
+      gl.uniformMatrix4fv(u.M, false, d.M); gl.uniformMatrix3fv(u.N, false, d.N); gl.uniform1f(u.T, (now - d.st.t0) / 2400); gl.uniform1f(u.ch, d.st.charge);
+      gl.drawArrays(gl.TRIANGLES, 0, m.n);
+    }
+  }
+  a.forEach(x => gl.disableVertexAttribArray(x));
+  // glow of the palm, the shot
+  gl.depthMask(false); gl.useProgram(G.gp); gl.uniformMatrix4fv(G.gu.P, false, view.projectionMatrix); gl.uniformMatrix4fv(G.gu.V, false, Vm); gl.uniform3fv(G.gu.C, bright(light));
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.quad); gl.enableVertexAttribArray(G.ga[0]); gl.vertexAttribPointer(G.ga[0], 2, gl.FLOAT, false, 0, 0);
+  const glow = (p, b, w, i, dot) => { gl.uniform3fv(G.gu.a, p); gl.uniform3fv(G.gu.b, b); gl.uniform1f(G.gu.w, w); gl.uniform1f(G.gu.i, i); gl.uniform1f(G.gu.dot_, dot ? 1 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  for (const st of new Set(arm.draws.map(d => d.st))) if (now - st.t0 > 1500) { const p = vAdd(st.palm, st.out, 0.012); glow(p, p, 0.045 + 0.075 * st.charge, 0.22 + 0.8 * st.charge, true); }
+  for (const f of arm.fx) {
+    const q = (now - f.t) / 520, i = (1 - q) ** 1.5, tail = vAdd(f.p, f.d, Math.max(0, q - 0.25) * f.len), head = vAdd(f.p, f.d, Math.min(1, q * 4 + 0.15) * f.len);
+    glow(tail, head, 0.05 * (1 - q * 0.6), i, false); glow(f.p, f.p, 0.12 + 0.25 * q, i, true);
+  }
+  gl.disableVertexAttribArray(G.ga[0]); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
+}
+const armFit = () => { $("vArmSize").textContent = Math.round($("armSize").value * 100); $("vArmLen").textContent = Math.round($("armLen").value * 100); };
+["armSize", "armLen"].forEach(id => $(id).addEventListener("input", armFit)); armFit();
+for (const id of ["optArm", "armSide"]) $(id).addEventListener("change", () => { arm.s = {}; if (id === "optArm" && armOn() && !xrs.session) toast("The power arm appears on your real arm in the Quest view"); });
 </script>
 </body>
 </html>
